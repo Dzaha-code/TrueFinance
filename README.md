@@ -30,11 +30,12 @@ menunjukkan arah lewat catatan yang menjelaskan alasannya.
 | | |
 |---|---|
 | Versi | **0.9.0** (lihat [CHANGELOG.md](CHANGELOG.md)) |
-| Tahap | M0–M6 selesai · M7 (SQLite) sebagian · M8 (UX/desain) sebagian besar · **M9 (packaging) ditahan** |
+| Tahap | M0–M6 selesai · M7 (SQLite) sebagian · M8 (UX/desain) sebagian besar · **M9 (packaging) jalan** |
 | Tes | **68 lulus**, 0 gagal (`npm test`) |
 | Build | Vite ± 1,2 detik · JS 420 kB (126 kB gzip) + layar sambutan 40 kB (15 kB gzip) · CSS 44,5 kB (9,9 kB gzip) |
+| Artefak | `truefinace.exe` **5,82 MB** (Windows, release) · APK Android **6,51 MB** bertanda tangan V2 · AAB untuk Play Store |
 | Verifikasi | 23 tangkapan layar di [`docs/screenshots`](docs/screenshots), 0 error console, 0 overflow di 390 px, 0 temuan audit slop |
-| Belum dijalankan | Installer desktop, APK Android, audit screen reader dengan alat nyata, uji perangkat fisik |
+| Belum dijalankan | Uji di perangkat Android fisik, audit screen reader dengan alat nyata |
 
 Riwayat perubahan ada di [CHANGELOG.md](CHANGELOG.md) dan [docs/BACKUP.md](docs/BACKUP.md). Catatan kerja harian dan daftar tugas
 manusia disimpan di `notes/` — folder itu sengaja tidak ikut repo.
@@ -175,13 +176,16 @@ supaya `domain/` benar-benar bebas dari React. Ada satu *property test* untuk in
 ## Batasan yang jujur
 
 - Penyimpanan masih **JSON terversi di localStorage**; `db/schema.sql` sudah disiapkan untuk SQLite
-  tetapi belum diaktifkan karena harus diuji bersama backup/restore (M7).
-- **Build installer/APK belum dijalankan** — ditahan atas permintaan pemilik sampai review selesai.
+  tetapi belum diaktifkan karena harus diuji bersama backup/restore (M7). Di Android, `localStorage`
+  bisa dibersihkan sistem saat penyimpanan menipis — ini alasan utama migrasi ke app-data mendesak.
+- **APK dan exe sudah dibangun**, tetapi belum dicoba di perangkat fisik maupun lewat installer
+  (MSI/NSIS). Ukuran dan resep build: [docs/ANDROID.md](docs/ANDROID.md).
 - Sinkronisasi hanya di **LAN**, HTTP tanpa TLS, tanpa enkripsi ujung-ke-ujung; hub harus menyala.
 - Hapus permanen budget/target/utang belum punya *tombstone*, jadi bisa muncul kembali dari
   perangkat lain setelah sinkronisasi.
 - Berita hanya judul + ringkasan; belum ada indikator makro (BI rate, inflasi, kurs).
-- CSP Tauri belum mengizinkan hub (`connect-src 'self'`) — perlu ditambah saat packaging.
+- Keystore rilis tersimpan lokal di `src-tauri/gen/android/` (gitignored). Kalau file itu hilang,
+  pembaruan aplikasi yang sudah terpasang tidak bisa ditandatangani ulang dengan kunci yang sama.
 - Sinkronisasi lewat akun (ala FlexStudy) masih rencana: [docs/CLOUD-SYNC.md](docs/CLOUD-SYNC.md).
 - i18n baru Bahasa Indonesia; auto-kategorisasi dan impor rekening bank belum ada.
 
@@ -192,7 +196,7 @@ supaya `domain/` benar-benar bebas dari React. Ada satu *property test* untuk in
 | M0–M6 | fondasi domain, data, UI inti, backup, insight | selesai |
 | M7 | SQLite + SQLCipher, impor sekali jalan dari JSON | sebagian |
 | M8 | desain bento, animasi, panduan, aksesibilitas dasar | sebagian besar |
-| M9 | packaging desktop + Android, auto-update | ditahan |
+| M9 | packaging desktop + Android, auto-update | sebagian (exe + APK jadi, auto-update belum) |
 | lanjutan | relay cloud opsional (E2E), indikator ekonomi, impor rekening | belum |
 
 Rincian per milestone: [docs/ROADMAP.md](docs/ROADMAP.md) · daftar tugas:

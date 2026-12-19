@@ -6,6 +6,7 @@
   "description": "TrueFinace — aplikasi keuangan pribadi local-first (Tauri 2 + React + TypeScript)",
   "scripts": {
     "dev": "vite --port 5273",
+    "tauri": "tauri",
     "dev:demo": "vite --port 5273 --open",
     "build": "tsc --noEmit && vite build",
     "preview:web": "vite preview --port 5274",

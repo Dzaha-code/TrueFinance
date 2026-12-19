@@ -207,6 +207,22 @@ export function Sheet({
     return () => document.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
+  // Tombol back Android / Backspace browser: dorong satu entri riwayat saat sheet
+  // terbuka, sehingga "kembali" menutup sheet ini — bukan memundurkan halaman.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    history.pushState({ tfSheet: true }, '');
+    const onPop = () => closeRef.current();
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      // ditutup lewat tombol (bukan back): buang entri yang tadi didorong
+      if (history.state?.tfSheet) history.back();
+    };
+  }, [open]);
+
   if (!open) return null;
   return (
     <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>

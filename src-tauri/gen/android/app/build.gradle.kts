@@ -14,9 +14,28 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// Kunci tanda tangan release dibaca dari file lokal yang tidak pernah masuk repo.
+// Tanpa file ini, build release tetap jalan tetapi APK-nya tidak bertanda tangan.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+
 android {
     compileSdk = 37
     namespace = "id.truefinace.app"
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
     defaultConfig {
         // hub sinkronisasi & berita berjalan di LAN lewat HTTP, jadi build release pun
         // harus boleh cleartext; tanpa ini fitur hub mati di HP.
@@ -41,6 +60,9 @@ android {
             }
         }
         getByName("release") {
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             optimization {
                enable = true
             }

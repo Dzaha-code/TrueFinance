@@ -36,6 +36,25 @@ Sistem cadangan dibuat tahan banting: ber-checksum, tervalidasi, dan punya titik
 ### Diukur
 - 68/68 tes (sebelumnya 54) · 8/8 pemeriksaan backup-e2e · e2e 13 tangkapan, 0 error ·
   audit slop 0 temuan di 5 halaman, dua tema.
+
+### Kemasan (build sungguhan, 19 Des 2026)
+- **Windows**: `truefinace.exe` **5,82 MB**, profil release (LTO, `opt-level = "s"`,
+  `strip`), kompilasi bersih 4m 24s.
+- **Android**: APK release **6,51 MB** bertanda tangan V2 (RSA 4096, sertifikat
+  `CN=TrueFinace`), APK debug 118,3 MB untuk diagnosis, plus AAB untuk Play Store.
+  `versionName=0.9.0`, `versionCode=9000`.
+- Crate Rust dipecah menjadi `lib.rs` + `main.rs` (`crate-type = ["staticlib",
+  "cdylib", "rlib"]`, `#[cfg_attr(mobile, tauri::mobile_entry_point)]`) karena target
+  mobile menolak paket tanpa library target — penyebab kegagalan build pertama.
+- `package.json` mendapat script `tauri`; Gradle memanggil `npm run tauri` dan gagal
+  dengan `Missing script: "tauri"` tanpa itu.
+- Ikon aplikasi dibuat ulang dari master 1024 px (`tools/make-icon.mjs`, tanpa
+  dependensi), lalu `tauri icon` menghasilkan `icon.ico` multi-ukuran dan mipmap
+  Android — ikon lama hanya 1 KB dan tidak layak untuk installer.
+- **Tombol back Android**: Tauri 2.13.1 sudah memanggil `goBack()` saat webview bisa
+  mundur; celahnya hanya sheet. `Sheet` sekarang mendorong satu entri riwayat dan
+  menutup diri saat `popstate`, jadi back menutup dialog lebih dulu.
+- Resep build lengkap: [docs/ANDROID.md](docs/ANDROID.md).
 ## [0.8.1] — 2026-12-19
 
 Sisa temuan Impeccable: font yang terlalu umum, kontras monogram, dan heading tour.

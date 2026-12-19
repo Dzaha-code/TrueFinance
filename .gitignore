@@ -10,9 +10,11 @@ node-compile-cache/
 # shell Tauri
 src-tauri/target/
 
-# kunci signing
+# kunci signing & sandi keystore — jangan pernah masuk repo
 truefinace.keystore
 *.jks
+keystore.properties
+src-tauri/gen/android/keystore.properties
 
 # profil Chrome & hasil tangkapan (dibuat ulang oleh tools/)
 .chrome*/
@@ -24,6 +26,12 @@ server/data/
 
 # sisa alat tulis
 .write-test
+
+# toolchain build lokal (JDK untuk Android) — besar, tidak masuk repo
+.toolchain/
+
+# skema yang dibuat ulang oleh Tauri saat build
+src-tauri/gen/schemas/
 
 # catatan kerja & handoff (lokal, tidak pernah masuk repo)
 notes/
