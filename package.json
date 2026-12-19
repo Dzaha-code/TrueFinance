@@ -22,6 +22,7 @@
     "test:mcp": "node --experimental-strip-types tools/mcp-test.mjs",
     "test:pair": "node --experimental-strip-types tools/pair-e2e.mjs",
     "test:news": "node --experimental-strip-types tools/news-test.mjs",
+    "test:back": "node tools/back-button-check.mjs",
     "mcp:demo": "node --experimental-strip-types tools/mcp-demo.mjs",
     "demo:page": "node --experimental-strip-types tools/make-demo-page.ts"
   },

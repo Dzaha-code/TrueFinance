@@ -26,8 +26,12 @@ npx tauri build --no-bundle      # menghasilkan exe saja
 npx tauri build --bundles nsis   # menambah installer .exe
 ```
 
-Hasil: `src-tauri/target/release/truefinace.exe` — **5,82 MB**, profil release
-(`opt-level = "s"`, LTO, `strip`), waktu kompilasi bersih 4m 24s.
+Hasil:
+
+- `src-tauri/target/release/truefinace.exe` — **5,82 MB**, profil release
+  (`opt-level = "s"`, LTO, `strip`), waktu kompilasi bersih 4m 24s.
+- `src-tauri/target/release/bundle/nsis/TrueFinace_0.9.0_x64-setup.exe` — **1,62 MiB**
+  (installer, diunduh otomatis oleh bundler saat pertama kali).
 
 ## Android
 

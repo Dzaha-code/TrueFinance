@@ -39,7 +39,8 @@ Sistem cadangan dibuat tahan banting: ber-checksum, tervalidasi, dan punya titik
 
 ### Kemasan (build sungguhan, 19 Des 2026)
 - **Windows**: `truefinace.exe` **5,82 MB**, profil release (LTO, `opt-level = "s"`,
-  `strip`), kompilasi bersih 4m 24s.
+  `strip`), kompilasi bersih 4m 24s. Installer NSIS
+  `TrueFinace_0.9.0_x64-setup.exe` **1,62 MiB**.
 - **Android**: APK release **6,51 MB** bertanda tangan V2 (RSA 4096, sertifikat
   `CN=TrueFinace`), APK debug 118,3 MB untuk diagnosis, plus AAB untuk Play Store.
   `versionName=0.9.0`, `versionCode=9000`.
@@ -54,6 +55,8 @@ Sistem cadangan dibuat tahan banting: ber-checksum, tervalidasi, dan punya titik
 - **Tombol back Android**: Tauri 2.13.1 sudah memanggil `goBack()` saat webview bisa
   mundur; celahnya hanya sheet. `Sheet` sekarang mendorong satu entri riwayat dan
   menutup diri saat `popstate`, jadi back menutup dialog lebih dulu.
+  `tools/back-button-check.mjs` menguji 6 hal di build sungguhan (6/6 lulus: sheet
+  tertutup, halaman tidak berpindah, entri riwayat dibersihkan).
 - Resep build lengkap: [docs/ANDROID.md](docs/ANDROID.md).
 ## [0.8.1] — 2026-12-19
 
