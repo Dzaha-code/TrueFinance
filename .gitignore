@@ -1,0 +1,26 @@
+node_modules/
+dist/
+node-compile-cache/
+.npm-cache/
+*.log
+.DS_Store
+.env
+.env.*
+
+# shell Tauri
+src-tauri/target/
+
+# kunci signing
+truefinace.keystore
+*.jks
+
+# profil Chrome & hasil tangkapan (dibuat ulang oleh tools/)
+.chrome*/
+shots/
+*.tmp
+
+# data hub & perangkat (transaksi pengguna) — jangan pernah masuk repo
+server/data/
+
+# sisa alat tulis
+.write-test

@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  check:
+    name: Tipe, tes, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Pasang dependensi
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tes domain
+        run: npm test
+
+      - name: Build produksi
+        run: npm run build
+
+      - name: Ukuran hasil build
+        run: |
+          echo "### Hasil build" >> "$GITHUB_STEP_SUMMARY"
+          du -h dist/assets/* | sort -h >> "$GITHUB_STEP_SUMMARY"
