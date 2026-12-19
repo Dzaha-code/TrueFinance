@@ -150,6 +150,9 @@ Prinsip yang dipegang:
 6. **Teks UI Bahasa Indonesia**, tanpa jargon dan tanpa menghakimi; insight selalu menyebut
    "pedoman umum, bukan nasihat keuangan".
 
+Aturan visual (skala huruf, jarak, warna, gerak, daftar "AI slop"):
+[docs/DESIGN-STANDARDS.md](docs/DESIGN-STANDARDS.md).
+
 Penjelasan lebih dalam: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · keputusan teknis:
 [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-001…ADR-017).
 
@@ -178,6 +181,7 @@ supaya `domain/` benar-benar bebas dari React. Ada satu *property test* untuk in
   perangkat lain setelah sinkronisasi.
 - Berita hanya judul + ringkasan; belum ada indikator makro (BI rate, inflasi, kurs).
 - CSP Tauri belum mengizinkan hub (`connect-src 'self'`) — perlu ditambah saat packaging.
+- Sinkronisasi lewat akun (ala FlexStudy) masih rencana: [docs/CLOUD-SYNC.md](docs/CLOUD-SYNC.md).
 - i18n baru Bahasa Indonesia; auto-kategorisasi dan impor rekening bank belum ada.
 
 ## Peta jalan

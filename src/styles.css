@@ -1202,3 +1202,92 @@ body { background: var(--canvas); color: var(--text); font-family: var(--font-sa
 @media (max-width: 640px) {
   .card-head { flex-wrap: wrap; row-gap: 8px; }
 }
+
+/* mode tanpa hub */
+.news-mode {
+  margin: 8px 0 2px; padding: 8px 12px; border-radius: 12px;
+  background: var(--accent-soft); color: var(--accent-strong);
+  font-size: .78rem; line-height: 1.5;
+}
+[data-theme='dark'] .news-mode { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
+.news-mode code { font-size: .74rem; }
+
+/* ============================================================
+   Standar tipografi, jarak, dan interaksi
+   Rujukan aturan: docs/DESIGN-STANDARDS.md
+   ============================================================ */
+:root {
+  --text-xs: .75rem;
+  --text-sm: .8125rem;
+  --text-base: .9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --tracking-tight: -.02em;
+  --tracking-tighter: -.035em;
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 260ms;
+  --ease-out: cubic-bezier(.2, .7, .3, 1);
+}
+
+body {
+  font-size: var(--text-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* skala judul: fluid, tidak terlalu besar, tracking mengecil saat ukuran naik */
+.greet { margin-bottom: 22px; }
+.greet h1,
+.page h1 {
+  font-size: clamp(1.55rem, 1.25rem + 1vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-tighter);
+  font-weight: 680;
+}
+.greet p { font-size: var(--text-sm); line-height: 1.55; max-width: 62ch; }
+
+.card-title { font-size: 1rem; font-weight: 640; letter-spacing: var(--tracking-tight); }
+.card-head .right,
+.card-sub { font-size: var(--text-xs); }
+.stat-label { font-size: .6875rem; letter-spacing: .075em; font-weight: 660; }
+.hint { font-size: var(--text-sm); line-height: 1.55; max-width: 66ch; }
+
+/* baris teks panjang: hindari "yatim" satu kata di akhir baris */
+p, li, .hint { text-wrap: pretty; }
+.card-title, .news-title, .greet h1 { text-wrap: balance; }
+
+/* angka: selalu rata kolom */
+.balance, .stat-val, .hl-value, .wallet-chip b, .news-count, .flow .lbl { font-variant-numeric: tabular-nums; }
+
+/* fokus keyboard yang terlihat jelas */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+[data-theme='dark'] :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: var(--accent);
+}
+
+/* gerak: singkat, satu arah, tanpa memantul */
+.card,
+.btn,
+.chip,
+.navlink,
+.icon-btn,
+.nav-pills button {
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+.btn:active,
+.chip:active,
+.icon-btn:active { transform: translateY(.5px) scale(.995); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .btn, .chip, .navlink, .icon-btn, .nav-pills button { transition: none; }
+}

@@ -2,6 +2,25 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.7.1] — 2026-12-19
+
+Perbaikan berita tanpa hub, standar tipografi, dan rencana sinkronisasi akun.
+
+### Diperbaiki
+- **Berita tidak terbuka tanpa hub.** `resolveHub()` sekarang mencoba berurutan: konfigurasi sinkronisasi → alamat tersimpan → origin sendiri → `http://<host>:5277` → `localhost:5277` → `:5390`, masing-masing dengan uji `/health` 1,6 detik. Sebelumnya hanya origin sendiri, sehingga aplikasi di port 5274 tidak pernah menemukan hub di 5277.
+- **Berita tetap bisa dibaca walau hub mati.** Parser RSS dipindah ke `src/lib/rss.ts` dan dipakai bersama hub + browser. Tanpa hub, halaman mengambil **Antara** langsung (satu-satunya media yang mengirim `Access-Control-Allow-Origin`), dengan banner jujur bahwa media lain diblokir browser.
+- Keadaan "hub tidak ditemukan" tidak lagi menjadi jalan buntu: ada tombol **Cari hub lagi**, tombol muat ulang, dan kolom alamat manual.
+- Kartu catatan menampilkan 3 insight (dulu 2) supaya tidak menyisakan ruang kosong.
+
+### Ditambahkan
+- **`docs/DESIGN-STANDARDS.md`**: skala huruf (12/13/15/17/20/24 px + display), jarak 4 px, radius 32/24/16/999, aturan warna dan gerak, tabel "dari library mana" (shadcn, React Bits, cult-ui, Magic UI, Aceternity, Motion Primitives, animate-ui, coss, Kibo), dan daftar 10 tanda "AI slop" beserta status repo.
+- Token `--text-*`, `--dur-*`, `--ease-out`; fokus keyboard 2 px di semua elemen interaktif; `tabular-nums` untuk angka; `text-wrap: balance/pretty`; transisi 120–260 ms hanya pada warna/transform.
+- **`docs/CLOUD-SYNC.md`**: rencana akun + sinkronisasi ala `flexstudy-dashboard` (Supabase, email OTP, satu baris `tf_state` per pengguna, RLS siap pakai). Belum diimplementasikan — menunggu kunci project.
+
+### Catatan
+- Library desain tidak dipasang sebagai dependensi: repo tetap CSS tulisan tangan + komponen sendiri (ADR-002). Yang diambil adalah aturannya, bukan paketnya.
+- Skill desain yang disebut (`impeccable`, `web-design-guidelines`, dll.) tidak ada di katalog lingkungan ini, jadi tidak dipasang; standarnya ditulis manual di `docs/DESIGN-STANDARDS.md`.
+
 ## [0.7.0] — 2026-12-19
 
 Halaman Berita ekonomi & keuangan, diambil lewat hub dari RSS publik.

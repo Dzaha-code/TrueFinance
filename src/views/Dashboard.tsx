@@ -264,7 +264,7 @@ export function Dashboard({ onNavigate, greeting }: { onNavigate: (r: Route) => 
             </div>
           ) : (
             <div className="stack-sm">
-              {data.insights.slice(0, 2).map((ins) => (
+              {data.insights.slice(0, 3).map((ins) => (
                 <div className="insight" data-level={ins.level} key={ins.code}>
                   <div>
                     <span className="tag">{ins.level === 'alert' ? 'Penting' : ins.level === 'warn' ? 'Perhatian' : 'Info'}</span>
