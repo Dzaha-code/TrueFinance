@@ -26,12 +26,24 @@ npx tauri build --no-bundle      # menghasilkan exe saja
 npx tauri build --bundles nsis   # menambah installer .exe
 ```
 
-Hasil:
+Hasil (x64):
 
-- `src-tauri/target/release/truefinace.exe` — **5,82 MB**, profil release
-  (`opt-level = "s"`, LTO, `strip`), waktu kompilasi bersih 4m 24s.
-- `src-tauri/target/release/bundle/nsis/TrueFinace_0.9.0_x64-setup.exe` — **1,62 MiB**
-  (installer, diunduh otomatis oleh bundler saat pertama kali).
+- `src-tauri/target/release/truefinace.exe` — **5,93 MB**, profil release
+  (`opt-level = "s"`, LTO, `strip`).
+- `src-tauri/target/release/bundle/nsis/TrueFinace_0.9.0_x64-setup.exe` — **1,66 MiB**.
+
+Windows ARM64 (laptop Snapdragon) memakai perintah yang sama dengan target berbeda:
+
+```powershell
+npx tauri build --target aarch64-pc-windows-msvc
+```
+
+- `target/aarch64-pc-windows-msvc/release/truefinace.exe` — **5,20 MB**
+- `bundle/nsis/TrueFinace_0.9.0_arm64-setup.exe` — **1,51 MiB**
+- `bundle/msi/TrueFinace_0.9.0_arm64_en-US.msi` — **2,27 MiB**
+
+Butuh komponen Visual Studio `VC.Tools.ARM64` dan target Rust
+`aarch64-pc-windows-msvc` (keduanya sudah terpasang di mesin ini).
 
 ## Android
 
@@ -52,7 +64,7 @@ Hasil:
 - `src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk`
   — 118,3 MB (debug menyertakan simbol; `.so` 111 MB)
 - `src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk`
-  — **6,51 MB**, tertanda tangan V2 (RSA 4096), sertifikat `CN=TrueFinace`
+  — **6,59 MB**, tertanda tangan V2 (RSA 4096), sertifikat `CN=TrueFinace`
   (SHA-256 `a10a612cd2fac14aa09318234070f0f06e14c1e2afa6a294e7cdfd906b936e27`)
 - AAB untuk Play Store ada di `.../outputs/bundle/`
 

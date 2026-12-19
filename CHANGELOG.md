@@ -68,12 +68,15 @@ Sistem cadangan dibuat tahan banting: ber-checksum, tervalidasi, dan punya titik
 - `tools/mobile-shell-check.mjs` — 7/7 pada 390×844 dan 880×700.
 
 ### Kemasan (build sungguhan, 19 Des 2026)
-- **Windows**: `truefinace.exe` **5,82 MB**, profil release (LTO, `opt-level = "s"`,
-  `strip`), kompilasi bersih 4m 24s. Installer NSIS
-  `TrueFinace_0.9.0_x64-setup.exe` **1,62 MiB**.
-- **Android**: APK release **6,51 MB** bertanda tangan V2 (RSA 4096, sertifikat
-  `CN=TrueFinace`), APK debug 118,3 MB untuk diagnosis, plus AAB untuk Play Store.
-  `versionName=0.9.0`, `versionCode=9000`.
+- **Windows x64**: `truefinace.exe` **5,93 MB**, profil release (LTO, `opt-level = "s"`,
+  `strip`). Installer NSIS `TrueFinace_0.9.0_x64-setup.exe` **1,66 MiB**.
+- **Windows ARM64**: `aarch64-pc-windows-msvc` — exe **5,20 MB**, installer NSIS
+  `TrueFinace_0.9.0_arm64-setup.exe` **1,51 MiB**, MSI `TrueFinace_0.9.0_arm64_en-US.msi`
+  **2,27 MiB**; kompilasi 2m 31s.
+- **Android**: APK release **6,59 MB** bertanda tangan V2 (RSA 4096, sertifikat
+  `CN=TrueFinace`), AAB Play Store **4,27 MB**; APK debug untuk diagnosis (ukurannya
+  tidak stabil, pernah 118 MB dan 229 MB karena simbol). `versionName=0.9.0`,
+  `versionCode=9000`.
 - Crate Rust dipecah menjadi `lib.rs` + `main.rs` (`crate-type = ["staticlib",
   "cdylib", "rlib"]`, `#[cfg_attr(mobile, tauri::mobile_entry_point)]`) karena target
   mobile menolak paket tanpa library target — penyebab kegagalan build pertama.
