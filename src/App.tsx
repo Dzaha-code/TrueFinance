@@ -4,6 +4,7 @@ import { QuickAddProvider, useQuickAdd } from './components/QuickAdd.tsx';
 import { TourProvider, useAutoTour, useTour } from './components/Tour.tsx';
 import { useSyncEngine } from './data/syncEngine.tsx';
 import { Icon, Logo, PrivacyProvider, Sheet, ToastProvider, useToast } from './components/ui.tsx';
+import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { hashPin } from './lib/crypto.ts';
 import { Dashboard } from './views/Dashboard.tsx';
 import { Transaksi } from './views/Transaksi.tsx';
@@ -91,7 +92,7 @@ function useTheme() {
 }
 
 function Shell() {
-  const { db, actions, locked, lock } = useApp();
+  const { db, actions, locked, lock, storage } = useApp();
   const [route, navigate] = useHashRoute();
   const quickAdd = useQuickAdd();
   const toast = useToast();
@@ -233,6 +234,15 @@ function Shell() {
         </header>
 
         <main className="main">
+          {storage.error && (
+            <div className="storage-alert" role="alert">
+              <Icon name="shield" size={16} />
+              <span>{storage.error} Ekspor data sekarang agar tidak hilang.</span>
+              <button type="button" className="btn btn-quiet btn-sm" onClick={() => navigate('pengaturan')}>
+                Buka Data
+              </button>
+            </div>
+          )}
           <div className="page" key={route}>
             {route !== 'beranda' && (
               <div className="greet">
@@ -353,8 +363,10 @@ function Root() {
 
 export function App() {
   return (
-    <StoreProvider>
-      <Root />
-    </StoreProvider>
+    <ErrorBoundary>
+      <StoreProvider>
+        <Root />
+      </StoreProvider>
+    </ErrorBoundary>
   );
 }

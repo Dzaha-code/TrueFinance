@@ -16,7 +16,8 @@ import { spawn } from 'node:child_process';
 
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const PORT = 9334;
-const DEMO = 'http://localhost:5274/index-demo.html';
+const BASE = process.env.TF_BASE ?? 'http://localhost:5274';
+const DEMO = `${BASE}/index-demo.html`;
 const ROUTES = ['beranda', 'akun', 'laporan', 'berita', 'pengaturan'];
 
 const args = process.argv.slice(2);

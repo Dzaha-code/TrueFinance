@@ -2,13 +2,29 @@ import { useRef, useState } from 'react';
 import { useApp } from '../data/store.tsx';
 import { Icon, Sheet, Tabs, useToast } from '../components/ui.tsx';
 import { SyncCard } from '../components/SyncCard.tsx';
-import { backupFilename, download, fromEncrypted, fromPlainJson, humanDate, summarise, toCsv, toEncrypted, toPlainJson, type BackupSummary } from '../data/backup.ts';
+import {
+  backupFilename, copyText, fromEncrypted, humanBytes, humanDate, humanDateTime, looksEncrypted,
+  parseBackup, saveFile, summarise, toBackupJson, toCsv, toEncrypted,
+  type OpenResult
+} from '../data/backup.ts';
 import { hashPin, randomBytes } from '../lib/crypto.ts';
-import { storageKey } from '../data/db.ts';
+import { clearQuarantine, loadProblem, readQuarantine, storageKey } from '../data/db.ts';
+import {
+  dropSnapshot, listSnapshots, readSnapshot,
+  type SnapshotMeta, type SnapshotReason
+} from '../data/snapshots.ts';
 import type { Db } from '../domain/types.ts';
 
+const REASON_LABEL: Record<SnapshotReason, string> = {
+  harian: 'Harian',
+  'sebelum-pulihkan': 'Sebelum pemulihan',
+  'sebelum-impor': 'Sebelum impor',
+  'sebelum-reset': 'Sebelum data dihapus',
+  sinkronisasi: 'Sebelum sinkronisasi'
+};
+
 export function Pengaturan() {
-  const { db, actions, lock } = useApp();
+  const { db, actions, lock, storage } = useApp();
   const toast = useToast();
   const [pinOpen, setPinOpen] = useState(false);
   const [pin, setPin] = useState('');
@@ -22,13 +38,20 @@ export function Pengaturan() {
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreText, setRestoreText] = useState('');
   const [restorePass, setRestorePass] = useState('');
-  const [pending, setPending] = useState<{ payload: Db; summary: BackupSummary } | null>(null);
+  const [pending, setPending] = useState<Extract<OpenResult, { ok: true }> | null>(null);
   const [restoreError, setRestoreError] = useState('');
   const [resetOpen, setResetOpen] = useState(false);
   const [resetWord, setResetWord] = useState('');
+  const [snapshots, setSnapshots] = useState<SnapshotMeta[]>(() => listSnapshots());
+  const [snapshotId, setSnapshotId] = useState<string | null>(null);
+  const [sandbox, setSandbox] = useState(() => ({
+    problem: loadProblem(),
+    raw: readQuarantine()
+  }));
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const bytes = new Blob([JSON.stringify(db)]).size;
+  const bytes = storage.bytes;
+  const refreshSnapshots = () => setSnapshots(listSnapshots());
 
   async function savePin() {
     if (pin.length < 4) { setPinError('PIN minimal 4 angka.'); return; }
@@ -48,10 +71,14 @@ export function Pengaturan() {
     setBusy(true);
     try {
       const content = await toEncrypted(db, pass);
-      download(backupFilename('truefinace-backup'), content);
+      const saved = await saveFile(backupFilename('truefinace-backup'), content);
+      if (!saved.ok) {
+        setBackupError('Perangkat menolak menyimpan file. Coba tombol "Salin" di layar Data, lalu simpan sendiri.');
+        return;
+      }
       actions.updateSettings({ lastBackupAt: new Date().toISOString() });
       setBackupOpen(false); setPass(''); setPass2(''); setBackupError('');
-      toast.show('Backup terenkripsi diunduh');
+      toast.show(saved.method === 'share' ? 'Backup dibagikan' : 'File backup dibuat — cek folder Unduhan');
     } catch {
       setBackupError('Gagal membuat backup.');
     } finally {
@@ -59,36 +86,101 @@ export function Pengaturan() {
     }
   }
 
+  async function exportPlain() {
+    const json = await toBackupJson(db);
+    const saved = await saveFile(backupFilename(), json);
+    toast.show(saved.ok ? 'File JSON dibuat — cek folder Unduhan' : 'Gagal menyimpan file. Pakai "Salin JSON".');
+  }
+
+  async function exportCsv() {
+    const saved = await saveFile(backupFilename().replace('.json', '.csv'), toCsv(db), 'text/csv');
+    toast.show(saved.ok ? 'File CSV dibuat — cek folder Unduhan' : 'Gagal menyimpan file.');
+  }
+
+  async function copyJson() {
+    const ok = await copyText(await toBackupJson(db));
+    toast.show(ok ? 'JSON disalin — tempel ke catatan atau Drive' : 'Tidak bisa menyalin di peramban ini');
+  }
+
   async function pickFile(file: File) {
     setRestoreError('');
     setPending(null);
     const text = await file.text();
     setRestoreText(text);
+    if (looksEncrypted(text)) setRestoreError('File terenkripsi — isi passphrase lalu tekan Periksa file.');
   }
 
   async function decryptPending() {
     setRestoreError('');
-    if (!restoreText) { setRestoreError('Pilih file backup dulu.'); return; }
-    let parsed = restoreText.trim().startsWith('{') && restoreText.includes('truefinace-backup')
-      ? await fromEncrypted(restoreText, restorePass)
-      : fromPlainJson(restoreText);
-    if (!parsed.ok) {
-      // mungkin terenkripsi tapi passphrase belum diisi
-      if (restoreText.includes('truefinace-backup')) {
-        parsed = await fromEncrypted(restoreText, restorePass);
-      }
-      if (!parsed.ok) { setRestoreError(parsed.error); return; }
+    const text = restoreText.trim();
+    if (!text) { setRestoreError('Pilih file backup dulu.'); return; }
+    setBusy(true);
+    try {
+      const result = looksEncrypted(text)
+        ? (restorePass
+            ? await fromEncrypted(text, restorePass)
+            : { ok: false as const, error: 'File terenkripsi — isi passphrase dulu.' })
+        : await parseBackup(text);
+      if (!result.ok) { setRestoreError(result.error); return; }
+      setPending(result);
+    } finally {
+      setBusy(false);
     }
-    setPending({ payload: parsed.db, summary: parsed.summary });
+  }
+
+  /** Pengaturan milik perangkat ini tidak ikut diganti oleh isi backup. */
+  function keepDeviceSettings(next: Db): Db {
+    return {
+      ...next,
+      settings: {
+        ...next.settings,
+        pinHash: db.settings.pinHash,
+        pinSalt: db.settings.pinSalt,
+        lockEnabled: db.settings.lockEnabled,
+        theme: db.settings.theme,
+        privacyMode: db.settings.privacyMode,
+        lang: db.settings.lang
+      }
+    };
+  }
+
+  function applyRestore(next: Db, message: string) {
+    const ok = actions.replaceDb(keepDeviceSettings(next));
+    refreshSnapshots();
+    if (!ok) {
+      setRestoreError(storage.error ?? 'Penyimpanan menolak. Data lama tidak diubah.');
+      return false;
+    }
+    setRestoreOpen(false);
+    setSnapshotId(null);
+    setPending(null);
+    setRestoreText('');
+    setRestorePass('');
+    toast.show(message);
+    return true;
   }
 
   function confirmRestore() {
     if (!pending) return;
-    const safety = JSON.stringify(db);
-    actions.replaceDb(pending.payload);
-    download(backupFilename('truefinace-sebelum-pulihkan'), safety);
-    setRestoreOpen(false); setPending(null); setRestoreText(''); setRestorePass('');
-    toast.show('Data dipulihkan. Salinan data lama otomatis diunduh.');
+    applyRestore(pending.db, 'Data dipulihkan. Salinan sebelumnya ada di Pulihan cepat.');
+  }
+
+  function restoreFromSnapshot(id: string) {
+    const found = readSnapshot(id);
+    if (!found.ok) { setRestoreError(found.error); return; }
+    applyRestore(found.db, 'Snapshot dipulihkan. Salinan sebelum pemulihan tetap tersimpan.');
+  }
+
+  function dropSnapshotById(id: string) {
+    dropSnapshot(id);
+    refreshSnapshots();
+    toast.show('Snapshot dihapus');
+  }
+
+  function rescueCorrupt() {
+    if (!sandbox.raw) return;
+    void saveFile(`truefinace-rusak-${Date.now()}.txt`, sandbox.raw, 'text/plain');
+    toast.show('File karantina dibuat — simpan untuk diperiksa');
   }
 
   return (
@@ -193,26 +285,84 @@ export function Pengaturan() {
       <SyncCard />
 
       <section className="card" data-tour="pengaturan-data">
-        <div className="card-head"><h2>Data</h2><span className="right">{(bytes / 1024).toFixed(0)} KB</span></div>
+        <div className="card-head">
+          <h2>Data &amp; cadangan</h2>
+          <span className="right">{humanBytes(bytes)}</span>
+        </div>
+
+        {storage.error && (
+          <p className="error-text" role="alert">{storage.error} Ekspor sekarang supaya tidak ada yang hilang.</p>
+        )}
+
+        {sandbox.problem && (
+          <div className="news-gap" style={{ paddingTop: 0 }}>
+            <p><strong>Data lama tidak terbaca.</strong> {sandbox.problem}</p>
+            <p className="hint">
+              Isinya disimpan terpisah, tidak dihapus. Unduh dulu sebelum mengisi data baru.
+            </p>
+            <div className="row-wrap">
+              {sandbox.raw && <button className="btn btn-ghost btn-sm" onClick={rescueCorrupt}>Unduh data karantina</button>}
+              <button className="btn btn-quiet btn-sm" onClick={() => { clearQuarantine(); setSandbox({ problem: null, raw: null }); toast.show('Karantina dibuang'); }}>
+                Buang karantina
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="row-wrap">
-          <button className="btn btn-ghost btn-sm" onClick={() => { download(backupFilename(), toPlainJson(db)); toast.show('JSON diunduh (tanpa enkripsi)'); }}>
-            <Icon name="download" size={15} /> Ekspor JSON
-          </button>
-          <button className="btn btn-ghost btn-sm" onClick={() => { download(backupFilename().replace('.json', '.csv'), toCsv(db), 'text/csv'); toast.show('CSV diunduh'); }}>
-            <Icon name="download" size={15} /> Ekspor CSV
-          </button>
           <button className="btn btn-primary btn-sm" onClick={() => setBackupOpen(true)}>
             <Icon name="lock" size={15} /> Backup terenkripsi
           </button>
-          <button className="btn btn-ghost btn-sm" onClick={() => setRestoreOpen(true)}>
-            <Icon name="upload" size={15} /> Pulihkan
+          <button className="btn btn-ghost btn-sm" onClick={() => void exportPlain()}>
+            <Icon name="download" size={15} /> Ekspor JSON
           </button>
+          <button className="btn btn-ghost btn-sm" onClick={() => void exportCsv()}>
+            <Icon name="download" size={15} /> Ekspor CSV
+          </button>
+          <button className="btn btn-ghost btn-sm" onClick={() => setRestoreOpen(true)}>
+            <Icon name="upload" size={15} /> Pulihkan dari file
+          </button>
+          <button className="btn btn-ghost btn-sm" onClick={() => void copyJson()}>Salin JSON</button>
         </div>
+
         <p className="hint" style={{ marginTop: 10 }}>
-          Backup terakhir: {humanDate(db.settings.lastBackupAt)} · Penyimpanan: perangkat ini ({storageKey()}).
-          Data tidak pernah dikirim ke server orang lain — hanya ke hub milikmu sendiri bila sinkronisasi dinyalakan.
+          Terakhir tersimpan {storage.savedAt ? humanDateTime(storage.savedAt) : 'baru sekali ini'} ·
+          backup terakhir {humanDateTime(db.settings.lastBackupAt)} · penyimpanan perangkat ini ({storageKey()}).
+          File hasil ekspor masuk ke folder Unduhan — aplikasi tidak bisa memastikan berkas sudah kamu simpan,
+          jadi simpan juga salinan di Drive atau kirim ke diri sendiri.
         </p>
-        <div className="row-wrap" style={{ marginTop: 12 }}>
+
+        <div style={{ marginTop: 16 }}>
+          <div className="row" style={{ marginBottom: 6 }}>
+            <span className="stat-label">Pulihan cepat</span>
+            <span className="hint right">{snapshots.length} tersimpan</span>
+          </div>
+          {snapshots.length === 0 ? (
+            <p className="hint">
+              Belum ada snapshot. Aplikasi membuatnya otomatis sekali sehari dan sebelum pemulihan,
+              impor, sinkronisasi, atau penghapusan data.
+            </p>
+          ) : (
+            <div className="stack-sm">
+              {snapshots.map((snap) => (
+                <div className="row" key={snap.id} style={{ alignItems: 'center' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{REASON_LABEL[snap.reason] ?? snap.reason}</div>
+                    <div className="hint">
+                      {humanDateTime(snap.at)} · {snap.counts.txs} transaksi · {snap.counts.accounts} akun · {humanBytes(snap.bytes)}
+                    </div>
+                  </div>
+                  <div className="row-wrap" style={{ gap: 6, marginLeft: 'auto' }}>
+                    <button className="btn btn-quiet btn-sm" onClick={() => dropSnapshotById(snap.id)}>Hapus</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => setSnapshotId(snap.id)}>Pulihkan</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="row-wrap" style={{ marginTop: 14 }}>
           <button className="btn btn-quiet btn-sm" onClick={() => { actions.loadDemo(); toast.show('Data contoh dimuat'); }}>
             Muat data contoh
           </button>
@@ -295,12 +445,22 @@ export function Pengaturan() {
             </div>
           )}
           {pending && (
-            <div className="card card-tight" style={{ background: 'var(--surface-2)' }}>
-              <strong style={{ color: 'var(--ink)' }}>Isi backup</strong>
-              <p className="hint">
-                {pending.summary.accounts} akun · {pending.summary.txs} transaksi · {pending.summary.assets} aset · dibuat {humanDate(pending.summary.createdAt)}
+            <div className="stack-sm">
+              <p>
+                <strong>Isi backup:</strong> {pending.counts.accounts} akun · {pending.counts.txs} transaksi ·{' '}
+                {pending.counts.assets} aset · {pending.counts.categories} kategori
               </p>
-              <p className="hint">Data saat ini akan diganti. Salinan otomatis diunduh sebelum penggantian.</p>
+              <p className="hint">
+                Dibuat {humanDateTime(pending.exportedAt)} · format {pending.legacy ? 'lama' : 'baru'} ·{' '}
+                {pending.checksum === 'ok' ? 'checksum cocok' : 'tanpa checksum'}
+              </p>
+              {pending.warnings.map((warning) => (
+                <p className="hint" key={warning}>Catatan: {warning}</p>
+              ))}
+              <p className="hint">
+                Data saat ini diganti, tetapi pengaturan perangkat (PIN, tema, mode privasi, bahasa) tetap dipakai.
+                Sebelum mengganti, aplikasi menyimpan snapshot lokal.
+              </p>
             </div>
           )}
           {restoreError && <p className="error-text">{restoreError}</p>}
@@ -309,6 +469,35 @@ export function Pengaturan() {
             <button className="btn btn-primary" disabled={!pending} onClick={confirmRestore}>Pulihkan sekarang</button>
           </div>
         </div>
+      </Sheet>
+
+      {/* Pulihkan snapshot lokal */}
+      <Sheet open={!!snapshotId} onClose={() => setSnapshotId(null)} title="Pulihkan snapshot">
+        {snapshotId && (() => {
+          const snap = snapshots.find((s) => s.id === snapshotId);
+          if (!snap) return <p className="hint">Snapshot tidak ditemukan.</p>;
+          return (
+            <div className="stack">
+              <p>
+                <strong>{REASON_LABEL[snap.reason] ?? snap.reason}</strong> · {humanDateTime(snap.at)}
+              </p>
+              <p className="hint">
+                {snap.counts.txs} transaksi · {snap.counts.accounts} akun · {snap.counts.assets} aset · {humanBytes(snap.bytes)}
+              </p>
+              <p className="hint">
+                Data saat ini akan diganti isi snapshot ini. Pengaturan perangkat tidak berubah, dan
+                snapshot baru dibuat dulu — jadi pemulihan ini masih bisa dibatalkan.
+              </p>
+              {restoreError && <p className="error-text">{restoreError}</p>}
+              <div className="row-wrap">
+                <button className="btn btn-ghost" onClick={() => setSnapshotId(null)}>Batal</button>
+                <button className="btn btn-primary" onClick={() => restoreFromSnapshot(snap.id)}>
+                  Pulihkan snapshot ini
+                </button>
+              </div>
+            </div>
+          );
+        })()}
       </Sheet>
 
       {/* Reset */}

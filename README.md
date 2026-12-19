@@ -29,14 +29,14 @@ menunjukkan arah lewat catatan yang menjelaskan alasannya.
 
 | | |
 |---|---|
-| Versi | **0.8.1** (lihat [CHANGELOG.md](CHANGELOG.md)) |
+| Versi | **0.9.0** (lihat [CHANGELOG.md](CHANGELOG.md)) |
 | Tahap | M0–M6 selesai · M7 (SQLite) sebagian · M8 (UX/desain) sebagian besar · **M9 (packaging) ditahan** |
-| Tes | **54 lulus**, 0 gagal (`npm test`) |
-| Build | Vite ± 1,7 detik · JS 406 kB (121 kB gzip) + layar sambutan 40 kB (15 kB gzip) · CSS 44,5 kB (9,9 kB gzip) |
+| Tes | **68 lulus**, 0 gagal (`npm test`) |
+| Build | Vite ± 1,2 detik · JS 420 kB (126 kB gzip) + layar sambutan 40 kB (15 kB gzip) · CSS 44,5 kB (9,9 kB gzip) |
 | Verifikasi | 23 tangkapan layar di [`docs/screenshots`](docs/screenshots), 0 error console, 0 overflow di 390 px, 0 temuan audit slop |
 | Belum dijalankan | Installer desktop, APK Android, audit screen reader dengan alat nyata, uji perangkat fisik |
 
-Riwayat perubahan ada di [CHANGELOG.md](CHANGELOG.md). Catatan kerja harian dan daftar tugas
+Riwayat perubahan ada di [CHANGELOG.md](CHANGELOG.md) dan [docs/BACKUP.md](docs/BACKUP.md). Catatan kerja harian dan daftar tugas
 manusia disimpan di `notes/` — folder itu sengaja tidak ikut repo.
 
 ## Cara menjalankan
@@ -52,7 +52,7 @@ npm run dev:demo        # aplikasi dengan data contoh (paling cepat untuk meliha
 | `npm run build` | build produksi ke `dist/` |
 | `npm run preview:web` | menyajikan hasil build di `localhost:5274` |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | 54 tes domain (money, saldo, budget, berulang, aset, insight, backup, merge) |
+| `npm test` | 68 tes domain (money, saldo, budget, berulang, aset, insight, backup, merge) |
 | `npm run smoke` | memeriksa data demo: saldo, insight |
 | `npm run perf` | 50.000 transaksi, target < 100 ms per operasi |
 | `npm run hub` | hub sinkronisasi lokal + menyajikan `dist/` untuk HP |
@@ -74,7 +74,7 @@ Butuh Node 22 (dipakai untuk `--experimental-strip-types` pada tes dan tool).
 | **Rencana** | tab Budget / Berulang / Target / Utang; kategori bisa ditambah; budget + template 50-30-20 & saran dari riwayat; transaksi berulang (auto/konfirmasi, susul yang terlewat); target & dana darurat dengan input langsung; utang dua arah + arsip tahun → bulan → tanggal |
 | **Aset** | aset + valuasi berkala, grafik nilai per aset, alokasi, untung/rugi, kekayaan bersih |
 | **Laporan** | ringkasan bulanan, tren 6 bulan, kategori, ekspor CSV |
-| **Pengaturan** | tema terang/gelap, mode privasi scramble (`Rp ★.#≠☆.≠☆★`), PIN, backup terenkripsi, pulihkan, reset, sinkronisasi |
+| **Pengaturan** | tema terang/gelap, mode privasi scramble (`Rp ★.#≠☆.≠☆★`), PIN, backup terenkripsi, pulihan cepat (6 snapshot), pulihkan, reset, sinkronisasi |
 | **Panduan** | 12 langkah dengan sorotan elemen, navigasi keyboard, bisa dibuka lagi kapan saja; tidak pernah mengubah data pengguna |
 
 <p align="center">

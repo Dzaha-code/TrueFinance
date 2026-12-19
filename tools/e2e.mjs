@@ -9,14 +9,17 @@
  * Jalankan: node tools/e2e.mjs  (butuh `vite preview` di port 5274)
  */
 import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const PORT = 9333;
-const DEMO = 'http://localhost:5274/index-demo.html';
-const PLAIN = 'http://localhost:5274/index.html';
+const BASE = process.env.TF_BASE ?? 'http://localhost:5274';
+const DEMO = `${BASE}/index-demo.html`;
+const PLAIN = `${BASE}/index.html`;
 const OUT = 'shots';
 
+mkdirSync('shots', { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const chrome = spawn(CHROME, [

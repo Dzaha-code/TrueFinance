@@ -1396,3 +1396,15 @@ p code, li code {
   .news-card .card-head .right { margin-left: 0; }
   .news-card .card-head .btn { margin-left: auto; }
 }
+
+/* peringatan penyimpanan gagal: muncul di semua halaman, bukan hanya Pengaturan */
+.storage-alert {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 0 0 16px; padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--danger) 42%, var(--border));
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--text); font-size: var(--text-sm); line-height: 1.45;
+}
+.storage-alert svg { color: var(--danger); flex: none; }
+.storage-alert .btn { margin-left: auto; }

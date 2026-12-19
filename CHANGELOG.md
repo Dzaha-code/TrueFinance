@@ -2,6 +2,40 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.9.0] — 2026-12-19
+
+Sistem cadangan dibuat tahan banting: ber-checksum, tervalidasi, dan punya titik pulih lokal.
+
+### Ditambahkan
+- **Envelope backup ber-checksum** (`src/domain/backupFile.ts`): format `truefinace-db` v2
+  dengan SHA-256 atas JSON kanonik. File yang berubah setelah dibuat ditolak sebelum
+  menyentuh penyimpanan. File lama `kind: truefinace.db` tetap dibaca.
+- **Validasi isi**: id ganda, nominal bukan bilangan bulat, transfer tanpa tujuan,
+  tanggal tidak valid, dan versi skema di luar jangkauan ditolak; akun/kategori yang
+  hilang hanya diperingatkan.
+- **Snapshot lokal** (`src/data/snapshots.ts`): maksimal 6 salinan, dibuat harian dan
+  sebelum pemulihan/impor/reset/sinkronisasi. Penyimpanan penuh membuang yang paling
+  lama lebih dulu, dan isi yang sama tidak disimpan dua kali.
+- **Pulihan cepat** di Pengaturan: daftar snapshot dengan waktu, jumlah transaksi, dan
+  ukuran; bisa dipulihkan atau dihapus satu per satu.
+- **Karantina**: database yang gagal dibaca dipindah ke `truefinace.db.rusak` (tidak
+  dihapus), dan Pengaturan menawarkan unduhannya.
+- **ErrorBoundary** dengan tombol muat ulang, pulihkan snapshot terakhir, dan unduh
+  detail error — supaya layar putih tidak lagi jadi jalan buntu.
+- `tools/backup-e2e.mjs`: 8 pemeriksaan di browser sungguhan (snapshot otomatis,
+  pemulihan snapshot, pemilihan file, verifikasi checksum, isi benar-benar tersimpan).
+
+### Diubah
+- Ekspor memakai `saveFile()`: Web Share bila tersedia, lalu unduhan. Pesannya jujur
+  ("file dibuat", bukan "tersimpan") dan ada tombol **Salin JSON** sebagai jalan lain.
+- Pemulihan mempertahankan pengaturan perangkat (PIN, tema, mode privasi, bahasa).
+- `saveDb()` mengembalikan hasil; kegagalan penyimpanan memunculkan spanduk di semua
+  halaman, dan snapshot tertua dibuang sebelum menyerah.
+- Kegagalan penulisan tidak lagi melempar error dari dalam effect React.
+
+### Diukur
+- 68/68 tes (sebelumnya 54) · 8/8 pemeriksaan backup-e2e · e2e 13 tangkapan, 0 error ·
+  audit slop 0 temuan di 5 halaman, dua tema.
 ## [0.8.1] — 2026-12-19
 
 Sisa temuan Impeccable: font yang terlalu umum, kontras monogram, dan heading tour.

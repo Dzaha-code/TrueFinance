@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { clearDb, emptyDb, loadDb, saveDb } from './db.ts';
+import { clearDb, emptyDb, loadDb, saveDb, storageBytes } from './db.ts';
+import { dropOldest, takeSnapshot } from './snapshots.ts';
 import { seedDemo } from './seed.ts';
 import { nowISO, toLocalISO } from '../lib/date.ts';
 import { uid } from '../lib/ids.ts';
@@ -47,12 +48,21 @@ interface AppActions {
   settleDebt: (debtId: string) => void;
   reopenDebt: (debtId: string) => void;
   updateSettings: (patch: Partial<Settings>) => void;
-  replaceDb: (db: Db) => void;
+  /** Ganti seluruh database; `false` berarti penyimpanan menolak (data lama tetap utuh). */
+  replaceDb: (db: Db) => boolean;
   /** dipakai mesin sinkronisasi: pasang hasil gabungan tanpa menaikkan meta.updatedAt */
   applyRemote: (db: Db) => void;
   loadDemo: () => void;
   resetAll: () => void;
   startFresh: () => void;
+}
+
+export interface StorageState {
+  /** waktu penulisan sukses terakhir */
+  savedAt: string | null;
+  /** pesan kalau penulisan terakhir gagal */
+  error: string | null;
+  bytes: number;
 }
 
 interface AppState {
@@ -61,6 +71,7 @@ interface AppState {
   locked: boolean;
   unlock: () => void;
   lock: () => void;
+  storage: StorageState;
 }
 
 const StoreContext = createContext<AppState | null>(null);
@@ -70,19 +81,43 @@ function withMeta(db: Db): Db {
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [db, setDb] = useState<Db>(() => loadDb() ?? emptyDb());
+  const initialDb = useRef<Db | null>(null);
+  const [db, setDb] = useState<Db>(() => {
+    const loaded = loadDb() ?? emptyDb();
+    initialDb.current = loaded;
+    /* dibuat sebelum layar pertama dirender supaya daftar snapshot langsung terisi;
+       isi yang sama tidak pernah disimpan dua kali, jadi aman di StrictMode */
+    takeSnapshot(loaded, 'harian');
+    return loaded;
+  });
   const [locked, setLocked] = useState<boolean>(() => {
-    const loaded = loadDb();
+    const loaded = initialDb.current;
     return !!(loaded?.settings.lockEnabled && loaded.settings.pinHash);
   });
-  const first = useRef(true);
+  /** salinan terbaru untuk aksi yang tidak ikut bergantung pada `db` */
+  const dbRef = useRef(db);
+  dbRef.current = db;
+
+  const [storage, setStorage] = useState<StorageState>(() => ({
+    savedAt: null,
+    error: null,
+    bytes: storageBytes()
+  }));
 
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
+    let result = saveDb(db);
+    /* penyimpanan penuh: buang snapshot paling lama, lalu coba sekali lagi */
+    if (!result.ok && result.error === 'quota' && dropOldest()) {
+      result = saveDb(db);
     }
-    saveDb(db);
+    setStorage((prev) =>
+      result.ok
+        ? { savedAt: new Date().toISOString(), error: null, bytes: storageBytes() }
+        : { ...prev, error: result.message, bytes: storageBytes() }
+    );
   }, [db]);
+
+
 
   const mutate = useCallback((fn: (db: Db) => Db) => {
     setDb((prev) => withMeta(fn(prev)));
@@ -287,13 +322,34 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     updateSettings: (patch) => mutate((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } })),
 
-    replaceDb: (next) => setDb(withMeta(next)),
+    /**
+     * Ganti database dengan aman: snapshot dulu, lalu tulis. Kalau penulisan
+     * ditolak (kuota penuh) data lama tetap utuh dan pemanggil diberi `false`.
+     */
+    replaceDb: (next) => {
+      takeSnapshot(dbRef.current, 'sebelum-pulihkan', { force: true });
+      const result = saveDb(withMeta(next));
+      if (!result.ok) {
+        setStorage((prev) => ({ ...prev, error: result.message }));
+        return false;
+      }
+      setDb(withMeta(next));
+      return true;
+    },
 
-    applyRemote: (next) => setDb(next),
+    applyRemote: (next) => {
+      /* hanya tersimpan kalau isinya memang berubah; ada jeda 10 menit */
+      takeSnapshot(dbRef.current, 'sinkronisasi');
+      setDb(next);
+    },
 
-    loadDemo: () => setDb(seedDemo()),
+    loadDemo: () => {
+      takeSnapshot(dbRef.current, 'sebelum-reset', { force: true });
+      setDb(seedDemo());
+    },
 
     resetAll: () => {
+      takeSnapshot(dbRef.current, 'sebelum-reset', { force: true });
       clearDb();
       setDb(emptyDb());
       setLocked(false);
@@ -301,6 +357,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     // Selesai tour: mulai dari nol dengan akun milik pengguna sendiri
     startFresh: () => {
+      takeSnapshot(dbRef.current, 'sebelum-reset', { force: true });
       const next = emptyDb();
       next.settings = { ...next.settings, onboarded: false, tourDone: true, lockEnabled: false };
       setDb(next);
@@ -354,8 +411,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     actions,
     locked,
     unlock: () => setLocked(false),
-    lock: () => setLocked(!!(db.settings.lockEnabled && db.settings.pinHash))
-  }), [db, actions, locked]);
+    lock: () => setLocked(!!(db.settings.lockEnabled && db.settings.pinHash)),
+    storage
+  }), [db, actions, locked, storage]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

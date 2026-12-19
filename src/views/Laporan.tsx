@@ -5,7 +5,7 @@ import { active } from '../domain/balances.ts';
 import { scanTransactions } from '../domain/scan.ts';
 import { buildInsights } from '../domain/insights.ts';
 import { addMonths, lastNMonths, monthKey, monthLabel, monthShortLabel } from '../lib/date.ts';
-import { download, toCsv, backupFilename } from '../data/backup.ts';
+import { saveFile, toCsv, backupFilename } from '../data/backup.ts';
 
 export function Laporan() {
   const { db } = useApp();
@@ -66,8 +66,8 @@ export function Laporan() {
         <button
           className="btn btn-ghost btn-sm spacer"
           onClick={() => {
-            download(backupFilename('truefinace-transaksi').replace('.json', '.csv'), toCsv(db), 'text/csv');
-            toast.show('CSV diunduh');
+            void saveFile(backupFilename('truefinace-transaksi').replace('.json', '.csv'), toCsv(db), 'text/csv')
+              .then((saved) => toast.show(saved.ok ? 'File CSV dibuat — cek folder Unduhan' : 'Gagal menyimpan file'));
           }}
         >
           <Icon name="download" size={15} /> Ekspor CSV
