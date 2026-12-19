@@ -23,10 +23,14 @@
     "test:pair": "node --experimental-strip-types tools/pair-e2e.mjs",
     "test:news": "node --experimental-strip-types tools/news-test.mjs",
     "test:back": "node tools/back-button-check.mjs",
+    "test:ui": "node tools/ui-fixes-check.mjs",
+    "test:shell": "node tools/mobile-shell-check.mjs",
+    "test:hub": "node --experimental-strip-types tools/desktop-hub-check.mjs",
     "mcp:demo": "node --experimental-strip-types tools/mcp-demo.mjs",
     "demo:page": "node --experimental-strip-types tools/make-demo-page.ts"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

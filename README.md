@@ -92,7 +92,9 @@ HP (browser)  ──Wi-Fi──▶  Hub di komputer  ◀──Wi-Fi──  Lapto
                               └── server/data/db.json  (satu berkas)
 ```
 
-1. `npm run hub` — terminal menampilkan alamat LAN dan **kode 6 angka**.
+1. Di aplikasi desktop: **Pengaturan → Sinkronisasi → Nyalakan hub**. Aplikasi menjalankan
+   hub sendiri (tanpa terminal) lalu menampilkan alamat LAN dan **kode 6 angka**.
+   Tanpa aplikasi desktop, jalankan `npm run hub` — terminal menampilkan hal yang sama.
 2. Buka `http://<ip-komputer>:5277` di HP (hub sekaligus menyajikan aplikasi).
 3. **Pengaturan → Sinkronisasi** → isi alamat + kode → **Pasangkan perangkat**.
 4. Perangkat berikutnya: **Kode perangkat baru** di perangkat yang sudah tersambung.

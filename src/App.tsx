@@ -300,28 +300,103 @@ function Shell() {
   );
 }
 
+const LOCK_MAX_FAILS = 5;
+const LOCK_COOLDOWN_MS = 30_000;
+const LOCK_UNTIL_KEY = 'truefinace.lock.until';
+
 function LockScreen() {
   const { db, unlock } = useApp();
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [fails, setFails] = useState(0);
+  const [cooldown, setCooldown] = useState(() => {
+    const until = Number(sessionStorage.getItem(LOCK_UNTIL_KEY) ?? 0);
+    return until > Date.now() ? Math.ceil((until - Date.now()) / 1000) : 0;
+  });
+
+  // hitung mundur jeda setelah percobaan gagal berulang
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown((s) => Math.max(0, s - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
+
+  const locked = cooldown > 0;
 
   async function tryPin(value: string) {
+    if (locked || busy) return;
     if (!db.settings.pinHash || !db.settings.pinSalt) { unlock(); return; }
     setBusy(true);
     const hash = await hashPin(value, db.settings.pinSalt);
     setBusy(false);
-    if (hash === db.settings.pinHash) unlock();
-    else { setError('PIN belum tepat.'); setPin(''); }
+    if (hash === db.settings.pinHash) {
+      sessionStorage.removeItem(LOCK_UNTIL_KEY);
+      unlock();
+      return;
+    }
+    setPin('');
+    setError('PIN belum tepat.');
+    const next = fails + 1;
+    if (next >= LOCK_MAX_FAILS) {
+      const until = Date.now() + LOCK_COOLDOWN_MS;
+      sessionStorage.setItem(LOCK_UNTIL_KEY, String(until));
+      setCooldown(Math.ceil(LOCK_COOLDOWN_MS / 1000));
+      setFails(0);
+    } else {
+      setFails(next);
+    }
   }
 
   function press(d: string) {
-    if (busy) return;
+    if (busy || locked) return;
     const next = (pin + d).slice(0, 6);
     setPin(next);
     setError('');
     if (next.length === 6) void tryPin(next);
   }
+
+  // Hapus satu digit (bukan seluruh PIN) — sama untuk tombol ⌫ dan Backspace.
+  function erase() {
+    if (locked) return;
+    setPin((value) => value.slice(0, -1));
+    setError('');
+  }
+
+  // Papan ketik fisik: ketik angka, Backspace untuk hapus, Enter untuk buka.
+  // Tanpa ini, pengguna desktop harus mengklik angka satu per satu.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (/^[0-9]$/.test(event.key)) {
+        event.preventDefault();
+        press(event.key);
+        return;
+      }
+      if (event.key === 'Backspace') { event.preventDefault(); erase(); return; }
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        if (pin.length >= 4) void tryPin(pin);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pin, busy, locked, fails, db.settings.pinHash, db.settings.pinSalt]);
+
+  // Tempel PIN dari papan klip (mis. dari aplikasi kata sandi).
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      if (locked) return;
+      const digits = (event.clipboardData?.getData('text') ?? '').replace(/\D/g, '').slice(0, 6);
+      if (!digits) return;
+      event.preventDefault();
+      setPin(digits);
+      setError('');
+      if (digits.length === 6) void tryPin(digits);
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [pin, busy, locked]);
 
   return (
     <div className="lock">
@@ -333,14 +408,23 @@ function LockScreen() {
           {[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className={i < pin.length ? 'on' : ''} />)}
         </div>
         {error && <p className="error-text" role="alert">{error}</p>}
+        {locked && (
+          <p className="error-text" role="alert">
+            Terlalu banyak percobaan. Coba lagi dalam {cooldown} detik.
+          </p>
+        )}
         <div className="keypad">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-            <button key={d} type="button" onClick={() => press(d)}>{d}</button>
+            <button key={d} type="button" disabled={locked} onClick={() => press(d)}>{d}</button>
           ))}
-          <button type="button" onClick={() => setPin('')} aria-label="Hapus">⌫</button>
-          <button type="button" onClick={() => press('0')}>0</button>
-          <button type="button" disabled={pin.length < 4} onClick={() => void tryPin(pin)}>Buka</button>
+          <button type="button" disabled={locked} onClick={erase} aria-label="Hapus">⌫</button>
+          <button type="button" disabled={locked} onClick={() => press('0')}>0</button>
+          <button type="button" disabled={locked || pin.length < 4} onClick={() => void tryPin(pin)}>Buka</button>
         </div>
+        <p className="hint" style={{ marginTop: 12, textAlign: 'center' }}>
+          Bisa juga langsung mengetik di keyboard: angka, <kbd>Backspace</kbd> untuk hapus,{' '}
+          <kbd>Enter</kbd> untuk membuka.
+        </p>
       </div>
     </div>
   );

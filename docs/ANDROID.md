@@ -92,5 +92,8 @@ menutup sheet lebih dulu, baru memundurkan halaman.
   sistem saat penyimpanan menipis. Selama migrasi ke app-data (SQLite/berkas JSON)
   belum selesai, ekspor backup berkala adalah satu-satunya jaring pengaman.
 - Debug APK berisi simbol sehingga besar; jangan dipakai untuk mengukur performa rilis.
+- Tombol **Nyalakan hub** hanya bekerja di aplikasi desktop. Di Android, hub tetap harus
+  berjalan di komputer (HP tidak bisa menjadi hub); tombolnya berubah menjadi
+  "Salin perintah hub".
 - Build Android memerlukan jaringan saat pertama kali (Gradle + AGP + crate) karena
   Gradle mengunduh dependensi.

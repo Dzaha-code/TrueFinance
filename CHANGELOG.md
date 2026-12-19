@@ -37,6 +37,36 @@ Sistem cadangan dibuat tahan banting: ber-checksum, tervalidasi, dan punya titik
 - 68/68 tes (sebelumnya 54) · 8/8 pemeriksaan backup-e2e · e2e 13 tangkapan, 0 error ·
   audit slop 0 temuan di 5 halaman, dua tema.
 
+### Perbaikan UI & hub
+- **Tirai dialog di tema gelap tidak lagi putih.** `.overlay` memakai
+  `color-mix(var(--ink) 42%)`, sedangkan `--ink` di tema gelap justru `#eef3ee`.
+  Sekarang ada `--scrim` sendiri: `rgb(20 23 15 / 42%)` (terang) dan
+  `rgb(0 0 0 / 62%)` (gelap).
+- **Layar kunci menerima keyboard fisik.** Angka langsung masuk, `Backspace`
+  menghapus satu digit (tombol ⌫ ikut berubah, dulu menghapus semua), `Enter`
+  membuka, `Ctrl+V` menempel PIN. Ditambah jeda 30 detik setelah 5 PIN salah,
+  disimpan di `sessionStorage` agar muat ulang tidak mereset hitungan.
+- **Hub bisa dinyalakan satu klik.** Perintah Rust `hub_start` menjalankan
+  `server/hub.mjs` tanpa jendela terminal, menunggu `/health`, lalu meminta kode
+  pasangkan dan menampilkan alamat LAN + 6 angka dengan tombol salin. Di peramban
+  biasa tombol berubah menjadi "Salin perintah hub" karena halaman web tidak boleh
+  menyalakan proses. Instruksi `npm run hub` di Pengaturan dan Berita diganti tombol.
+- **Celah navigasi 861–900 px ditutup**: rail disembunyikan di ≤900 px tetapi
+  bottom-nav baru muncul di ≤860 px, sehingga selebar itu tidak ada navigasi.
+- **Inset sistem HP**: bar atas memakai `--safe-top` dan bottom-nav `--safe-bottom`,
+  jadi jam/baterai/sinyal tidak lagi menimpa tombol Catat. Ada blok override di
+  akhir `styles.css` karena `.topnav { padding: 12px 14px }` di breakpoint kecil
+  menimpa `padding-top` yang lebih awal.
+
+### Diuji
+- `tools/ui-fixes-check.mjs` — 11/11: tirai gelap, tombol hub ada, instruksi
+  terminal hilang, layar kunci muncul, ketikan angka/Backspace/Enter, PIN benar
+  membuka, 5 PIN salah memicu jeda.
+- `tools/desktop-hub-check.mjs` — 5/5 di exe hasil build: aplikasi tampil, tombol
+  hub ada, hub menyala (`http://192.168.1.9:5277`), kode 6 angka tampil
+  (`328 897`), `/health` menjawab.
+- `tools/mobile-shell-check.mjs` — 7/7 pada 390×844 dan 880×700.
+
 ### Kemasan (build sungguhan, 19 Des 2026)
 - **Windows**: `truefinace.exe` **5,82 MB**, profil release (LTO, `opt-level = "s"`,
   `strip`), kompilasi bersih 4m 24s. Installer NSIS

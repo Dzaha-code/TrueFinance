@@ -20,6 +20,16 @@
 }
 
 :root {
+  /* Inset sistem HP (status bar, gesture bar, poni). Bernilai 0 di desktop.
+     Dipakai lewat calc() supaya padding bawaan tetap utuh. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* tirai di belakang dialog. Selalu gelap, tidak ikut warna --ink tema. */
+  --scrim: rgb(20 23 15 / 42%);
+
   --bg: #faf9f6;
   --surface: #ffffff;
   --surface-2: #f4f2ed;
@@ -427,8 +437,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* sheet, toast */
 .overlay {
   position: fixed; inset: 0; z-index: 40;
-  background: color-mix(in srgb, var(--ink) 42%, transparent);
-  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: var(--scrim);
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
   animation: fade .16s var(--ease);
   backdrop-filter: blur(2px);
 }
@@ -528,10 +539,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 860px) {
+/* Ambang 900px sama dengan ambang shell: di atasnya rail muncul, di bawahnya
+   bottom-nav. Sebelumnya blok ini 860px sehingga lebar 861–900px tidak punya
+   navigasi sama sekali. */
+@media (max-width: 900px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .side { display: none; }
-  .main { padding: 18px 16px calc(88px + env(safe-area-inset-bottom)); }
+  .main { padding: 18px 16px calc(88px + var(--safe-bottom)); }
   .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
   .page-title { font-size: 1.85rem; }
   .stat-val { font-size: 2.05rem; }
@@ -541,8 +555,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
     background: color-mix(in srgb, var(--surface) 92%, transparent);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--line);
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    padding: 6px calc(4px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(4px + var(--safe-left));
   }
+  /* Bar atas tidak boleh tertimpa jam, baterai, dan sinyal HP. */
+  .topnav {
+    padding-top: calc(12px + var(--safe-top));
+    padding-left: calc(16px + var(--safe-left));
+    padding-right: calc(16px + var(--safe-right));
+  }
+  .toast-host { bottom: calc(96px + var(--safe-bottom)); }
+  /* scrollbar putih terang di WebView mengganggu di tema gelap */
+  html, body { scrollbar-width: none; }
+  body::-webkit-scrollbar { display: none; }
   .bnav button {
     display: grid; justify-items: center; gap: 3px;
     border: 0; background: none; color: var(--muted);
@@ -752,6 +776,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 [data-theme='dark'] {
   --canvas: #0a0e0b;
   --panel: #0f1511;
+  /* tirai dialog harus tetap gelap di tema gelap; --ink di sini justru hampir putih */
+  --scrim: rgb(0 0 0 / 62%);
   --surface: #151c17;
   --surface-2: #1c241e;
   --border: #26312a;
@@ -992,7 +1018,9 @@ body { background: var(--canvas); color: var(--text); font-family: var(--font-sa
   .rail { display: none; }
   .panel { margin: 0; border-radius: 0; border: 0; box-shadow: none; min-height: 100vh; }
   .topnav .nav-pills { display: none; }
-  .main { padding: 18px 16px calc(92px + env(safe-area-inset-bottom)); }
+  .main {
+    padding: 18px calc(16px + var(--safe-right)) calc(92px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  }
   .bento { gap: 12px; }
   .span-3, .span-4, .span-5, .span-6, .span-7, .span-8 { grid-column: span 12; }
   .balance { font-size: 2.1rem; }
@@ -1408,3 +1436,19 @@ p code, li code {
 }
 .storage-alert svg { color: var(--danger); flex: none; }
 .storage-alert .btn { margin-left: auto; }
+
+
+/* ---------------------------------------------------------- inset sistem HP
+   Diletakkan paling akhir dengan sengaja: di breakpoint kecil ada aturan
+   .topnav { padding: 12px 14px } yang menimpa padding-top, sehingga bar atas
+   tertimpa jam/baterai HP. Aturan di bawah harus menang urutan. */
+@media (max-width: 900px) {
+  .topnav { padding-top: calc(12px + var(--safe-top)); }
+}
+
+@media (max-width: 640px) {
+  .topnav {
+    padding-left: calc(14px + var(--safe-left));
+    padding-right: calc(14px + var(--safe-right));
+  }
+}

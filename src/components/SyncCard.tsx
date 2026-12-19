@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Icon, useToast } from './ui.tsx';
+import { HubLaunch } from './HubLaunch.tsx';
 import {
   clearSyncConfig, createPairingCode, forgetDevice, hubHealth, listDevices,
   loadSyncConfig, normalizeHubUrl, pairWithHub, useSyncStatus, type SyncConfig
@@ -112,9 +113,13 @@ export function SyncCard() {
       {!cfg ? (
         <div className="stack">
           <p className="hint">
-            Hub berjalan di komputermu sendiri (<code>npm run hub</code>). HP dan komputer harus di Wi-Fi yang sama.
+            Hub berjalan di komputermu sendiri. HP dan komputer harus di Wi-Fi yang sama.
             Tidak ada data yang dikirim ke internet — hub hanya ada di jaringan lokalmu.
           </p>
+          <div className="row-wrap">
+            <HubLaunch label="Nyalakan hub" />
+            <span className="hint">Sekali klik: aplikasi menjalankan hub lalu menampilkan alamat dan kodenya.</span>
+          </div>
           <div className="grid-2">
             <div className="field">
               <label htmlFor="sync-url">Alamat hub</label>

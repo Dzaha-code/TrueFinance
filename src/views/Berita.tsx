@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon, useToast } from '../components/ui.tsx';
+import { HubLaunch } from '../components/HubLaunch.tsx';
 import { loadSyncConfig } from '../data/sync.ts';
 import { formatDateID } from '../lib/date.ts';
 import { dedupeItems, parseFeed, type NewsLang, type NewsScope } from '../lib/rss.ts';
@@ -241,13 +242,13 @@ export function Berita() {
               sedang gagal. Situs lain memblokir permintaan lintas-origin, jadi hub di komputermu yang mengambilnya.
             </p>
             <div className="row-wrap">
-              <button className="btn btn-primary btn-sm" onClick={() => void load(true)} disabled={loading}>
+              <HubLaunch label="Nyalakan hub" />
+              <button className="btn btn-ghost btn-sm" onClick={() => void load(true)} disabled={loading}>
                 <Icon name="refresh" size={15} /> Cari hub lagi
               </button>
-              <button className="btn btn-quiet btn-sm" onClick={() => location.reload()}>Muat ulang halaman</button>
             </div>
             <p className="hint">
-              Jalankan <code>npm run hub</code> di komputer (satu terminal, biarkan menyala), lalu klik cari hub lagi.
+              Satu klik menyalakan hub di komputer ini, lalu alamat dan kodenya muncul di layar.
               Kalau hub ada di komputer lain, isi alamatnya:
             </p>
             <div className="row-wrap">
@@ -269,7 +270,7 @@ export function Berita() {
             {mode === 'langsung' && (
               <p className="news-mode">
                 Tanpa hub, hanya <b>Antara</b> yang bisa dibaca langsung — media lain memblokir browser.
-                Jalankan <code>npm run hub</code> untuk semua sumber, termasuk yang berbahasa Inggris.
+                Nyalakan hub untuk semua sumber, termasuk yang berbahasa Inggris.
               </p>
             )}
 
@@ -325,13 +326,14 @@ export function Berita() {
                   Tanpa hub, yang bisa dibaca hanya <b>Antara</b> — bahasa Indonesia, berita lokal.
                 </p>
                 <p className="hint">
-                  Jalankan <code>npm run hub</code> di komputer untuk membuka 11 sumber lain, termasuk
+                  Nyalakan hub di komputer untuk membuka 11 sumber lain, termasuk
                   berita internasional dan yang berbahasa Inggris.
                 </p>
                 <div className="row-wrap">
                   <button className="btn btn-ghost btn-sm" onClick={() => { pickScope('semua'); pickLang('semua'); }}>
                     Kembali ke berita Antara
                   </button>
+                  <HubLaunch label="Nyalakan hub" />
                   <button className="btn btn-quiet btn-sm" onClick={() => void load(true)}>Cari hub lagi</button>
                 </div>
               </div>
