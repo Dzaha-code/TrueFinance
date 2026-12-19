@@ -77,7 +77,8 @@ export function usePrivacy(): boolean {
   return useContext(PrivacyContext);
 }
 
-const SCRAMBLE_CHARS = '★☆✳＊#░▒≠';
+// animasi penyamaran singkat; berakhir di '*'
+const SCRAMBLE_CHARS = '*#%&*+*';
 const prefersReduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Angka disamarkan dengan karakter acak sebentar, lalu menetap seperti "Rp ★★.★★★". */
@@ -86,7 +87,8 @@ export function Scramble({ text, duration = 850 }: { text: string; duration?: nu
   const [done, setDone] = useState(false);
   const timer = useRef<number | null>(null);
 
-  const settled = useMemo(() => text.replace(/\d/g, '★'), [text]);
+  // angka yang disembunyikan tampil sebagai bintang biasa, bukan simbol aneh
+  const settled = useMemo(() => text.replace(/\d/g, '*'), [text]);
 
   const start = useCallback(() => {
     if (prefersReduced()) { setFrame(settled); setDone(true); return; }

@@ -2,8 +2,18 @@ import { useState } from 'react';
 import { Icon, Sheet, useToast } from './ui.tsx';
 import { copyText } from '../data/backup.ts';
 import { isNative, startHub, type HubStatus } from '../lib/hub.ts';
+import { loadSyncConfig, pairWithHub } from '../data/sync.ts';
 
 const COMMAND = 'npm run hub';
+
+function deviceName(): string {
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return 'HP Android';
+  if (/iPhone|iPad/i.test(ua)) return 'iPhone';
+  if (/Macintosh/i.test(ua)) return 'Mac';
+  if (/Windows/i.test(ua)) return 'Komputer Windows';
+  return 'Perangkat';
+}
 
 /**
  * Tombol "nyalakan hub" untuk orang yang tidak mau membuka terminal.
@@ -18,6 +28,21 @@ export function HubLaunch({ label = 'Nyalakan hub', block = false }: { label?: s
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<HubStatus | null>(null);
   const [error, setError] = useState('');
+  const [paired, setPaired] = useState(false);
+  const [pairing, setPairing] = useState(false);
+
+  const alreadyPaired = Boolean(loadSyncConfig());
+
+  /** Pasangkan komputer ini ke hub yang baru dinyalakan — satu klik, tanpa pindah layar. */
+  async function pairSelf(code: string) {
+    setPairing(true);
+    const res = await pairWithHub('http://localhost:5277', code, deviceName());
+    setPairing(false);
+    if (!res.ok) { setError(res.error); return; }
+    setPaired(true);
+    toast.show('Komputer ini tersambung ke hub');
+    window.dispatchEvent(new Event('truefinace:sync'));
+  }
 
   async function copy(value: string, message: string) {
     const ok = await copyText(value);
@@ -37,7 +62,7 @@ export function HubLaunch({ label = 'Nyalakan hub', block = false }: { label?: s
 
   const address = status?.lan ?? status?.url ?? '';
   const code = status?.code ?? '';
-  const paired = status?.running && !status.code;
+  const connected = paired || alreadyPaired;
 
   return (
     <>
@@ -62,9 +87,12 @@ export function HubLaunch({ label = 'Nyalakan hub', block = false }: { label?: s
 
           {error && (
             <>
-              <p className="error-text">{error}</p>
+              <p className="error-text" style={{ whiteSpace: 'pre-wrap' }}>{error}</p>
               <p className="hint">
-                Cara manual: buka terminal di folder proyek, jalankan perintah ini, biarkan jendelanya terbuka.
+                Cara manual: buka PowerShell atau Terminal di <b>folder proyek TrueFinace</b> —
+                folder yang berisi <code>package.json</code> dan folder <code>server</code> —
+                lalu jalankan perintah ini dan biarkan jendelanya terbuka.
+                Di mesin ini foldernya <code>C:\laragon\www\TrueFinace</code>.
               </p>
               <code className="chip chip-static">{COMMAND}</code>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copy(COMMAND, 'Perintah disalin')}>
@@ -92,9 +120,23 @@ export function HubLaunch({ label = 'Nyalakan hub', block = false }: { label?: s
                     <span className="hint">Kode 6 angka — masukkan di HP (berlaku 10 menit)</span>
                     <strong>{code.slice(0, 3)} {code.slice(3)}</strong>
                   </div>
-                  <button type="button" className="btn btn-primary btn-sm" onClick={() => void copy(code, 'Kode disalin')}>
-                    <Icon name="download" size={14} /> Salin kode
-                  </button>
+                  <div className="row-wrap">
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copy(code, 'Kode disalin')}>
+                      <Icon name="download" size={14} /> Salin kode
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      disabled={pairing || connected}
+                      onClick={() => void pairSelf(code)}
+                    >
+                      <Icon name="shield" size={14} />
+                      {connected ? 'Komputer ini sudah tersambung' : pairing ? 'Menyambungkan…' : 'Sambungkan komputer ini'}
+                    </button>
+                  </div>
+                  <p className="hint">
+                    Tombol sambungkan membuat komputer ini langsung memakai hub — tidak perlu mengetik ulang alamat dan kode.
+                  </p>
                 </>
               ) : (
                 <p className="hint">

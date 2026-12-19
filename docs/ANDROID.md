@@ -30,7 +30,9 @@ Hasil (x64):
 
 - `src-tauri/target/release/truefinace.exe` — **5,93 MB**, profil release
   (`opt-level = "s"`, LTO, `strip`).
-- `src-tauri/target/release/bundle/nsis/TrueFinace_0.9.0_x64-setup.exe` — **1,66 MiB**.
+- `src-tauri/target/release/bundle/nsis/TrueFinace_0.9.0_x64-setup.exe` — **1,93 MiB**.
+  Installer membawa `server/`, `src/`, dan `dist/` sebagai resource supaya tombol
+  "Nyalakan hub" bekerja tanpa folder proyek.
 
 Windows ARM64 (laptop Snapdragon) memakai perintah yang sama dengan target berbeda:
 
@@ -39,8 +41,7 @@ npx tauri build --target aarch64-pc-windows-msvc
 ```
 
 - `target/aarch64-pc-windows-msvc/release/truefinace.exe` — **5,20 MB**
-- `bundle/nsis/TrueFinace_0.9.0_arm64-setup.exe` — **1,51 MiB**
-- `bundle/msi/TrueFinace_0.9.0_arm64_en-US.msi` — **2,27 MiB**
+- `bundle/nsis/TrueFinace_0.9.0_arm64-setup.exe` — **1,78 MiB**
 
 Butuh komponen Visual Studio `VC.Tools.ARM64` dan target Rust
 `aarch64-pc-windows-msvc` (keduanya sudah terpasang di mesin ini).

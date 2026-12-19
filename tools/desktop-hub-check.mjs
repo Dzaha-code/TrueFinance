@@ -18,7 +18,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync('.toolchain/webview-test', { recursive: true });
 const db = seedDemo();
 
+// HUB_CHECK_CWD memaksa folder kerja lain, supaya yang terpakai benar-benar
+// berkas di folder resources (meniru aplikasi hasil pemasangan), bukan folder proyek.
+const RUN_CWD = process.env.HUB_CHECK_CWD || process.cwd();
+
 const app = spawn(EXE, [], {
+  cwd: RUN_CWD,
   env: {
     ...process.env,
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
@@ -124,6 +129,19 @@ try {
 } catch (err) {
   check('hub menjawab /health', false, String(err));
 }
+
+// tombol "Sambungkan komputer ini" harus benar-benar memasangkan perangkat
+const pairClicked = await evaluate(`(() => {
+  const b = [...document.querySelectorAll('.overlay button')].find((x) => /sambungkan komputer ini/i.test(x.textContent));
+  if (b) b.click();
+  return !!b;
+})()`);
+check('tombol sambungkan tersedia', pairClicked);
+await sleep(3500);
+const syncCfg = await evaluate("localStorage.getItem('truefinace.sync')");
+let parsed = null;
+try { parsed = syncCfg ? JSON.parse(syncCfg) : null; } catch { /* rusak */ }
+check('komputer tersimpan sebagai perangkat hub', Boolean(parsed?.deviceId), parsed ? `device ${parsed.deviceId}` : 'tidak ada konfigurasi');
 
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed} lulus, ${failed} gagal`);

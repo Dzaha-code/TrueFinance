@@ -28,7 +28,7 @@
   --safe-right: env(safe-area-inset-right, 0px);
 
   /* tirai di belakang dialog. Selalu gelap, tidak ikut warna --ink tema. */
-  --scrim: rgb(20 23 15 / 42%);
+  --scrim: rgb(20 23 15 / 26%);
 
   --bg: #faf9f6;
   --surface: #ffffff;
@@ -947,7 +947,7 @@ body { background: var(--canvas); color: var(--text); font-family: var(--font-sa
 .hl .stat-val, .hl h2, .hl h3 { color: var(--on-accent); }
 
 /* angka besar */
-.balance { font-size: 2.75rem; font-weight: 700; letter-spacing: -.04em; line-height: 1.05; color: var(--text); }
+.balance { font-size: 2.75rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.05; color: var(--text); }
 .balance .cur { font-size: 1.1rem; font-weight: 600; color: var(--text-muted); margin-right: 6px; }
 
 /* tombol sesuai DESIGN.md */
@@ -1029,9 +1029,9 @@ body { background: var(--canvas); color: var(--text); font-family: var(--font-sa
 
 /* angka tetap sans tebal; judul memakai Instrument Serif (lihat blok tipografi) */
 :root { --num: var(--font-sans); }
-.balance { font-family: var(--font-sans); font-weight: 700; letter-spacing: -.045em; }
-.stat-val, .acct-balance, .asset-value { font-family: var(--font-sans); font-weight: 700; letter-spacing: -.035em; }
-.stat-val.sm { font-weight: 700; }
+.balance { font-family: var(--font-sans); font-weight: 600; letter-spacing: -.03em; }
+.stat-val, .acct-balance, .asset-value { font-family: var(--font-sans); font-weight: 600; letter-spacing: -.025em; }
+.stat-val.sm { font-weight: 600; }
 .hl .hint, .hl .stat-sub { color: color-mix(in srgb, var(--on-accent) 82%, transparent); }
 
 /* grafik arus kas: tinggi bar dalam px dari komponen */

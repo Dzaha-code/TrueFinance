@@ -51,6 +51,18 @@ Sistem cadangan dibuat tahan banting: ber-checksum, tervalidasi, dan punya titik
   pasangkan dan menampilkan alamat LAN + 6 angka dengan tombol salin. Di peramban
   biasa tombol berubah menjadi "Salin perintah hub" karena halaman web tidak boleh
   menyalakan proses. Instruksi `npm run hub` di Pengaturan dan Berita diganti tombol.
+- **Hub kini ikut terbundel di aplikasi.** `bundle.resources` memaketkan `server/`,
+  `src/`, dan `dist/` sehingga aplikasi terpasang tidak lagi butuh folder proyek;
+  data hub pindah ke folder data aplikasi agar tidak hilang saat pembaruan.
+- **Perbaikan path verbatim (penyebab hub gagal di build).** Tauri memberi path
+  `\\?\C:\...`; Node menafsirkan awalan itu sebagai UNC dan mati dengan
+  `EISDIR: lstat 'C:'`. Terbukti lewat percobaan langsung (path verbatim gagal,
+  path biasa jalan). Sekarang awalan `\\?\` dibuang sebelum diteruskan ke proses.
+- **Keluaran hub tidak lagi dibuang.** `stdout`/`stderr` ditulis ke `hub.log` di
+  folder data, dan 5 baris terakhirnya ikut ditampilkan saat hub tidak menjawab
+  15 detik — jadi kegagalan bisa dijelaskan, bukan cuma "belum menyala".
+- **Sekali klik langsung tersambung.** Dialog hub punya tombol "Sambungkan komputer
+  ini" yang memanggil `pairWithHub` dengan kode yang baru dibuat.
 - **Celah navigasi 861–900 px ditutup**: rail disembunyikan di ≤900 px tetapi
   bottom-nav baru muncul di ≤860 px, sehingga selebar itu tidak ada navigasi.
 - **Inset sistem HP**: bar atas memakai `--safe-top` dan bottom-nav `--safe-bottom`,
@@ -69,12 +81,12 @@ Sistem cadangan dibuat tahan banting: ber-checksum, tervalidasi, dan punya titik
 
 ### Kemasan (build sungguhan, 19 Des 2026)
 - **Windows x64**: `truefinace.exe` **5,93 MB**, profil release (LTO, `opt-level = "s"`,
-  `strip`). Installer NSIS `TrueFinace_0.9.0_x64-setup.exe` **1,66 MiB**.
+  `strip`). Installer NSIS `TrueFinace_0.9.0_x64-setup.exe` **1,93 MiB**
+  (ikut membawa `server/`, `src/`, `dist/` untuk hub).
 - **Windows ARM64**: `aarch64-pc-windows-msvc` — exe **5,20 MB**, installer NSIS
-  `TrueFinace_0.9.0_arm64-setup.exe` **1,51 MiB**, MSI `TrueFinace_0.9.0_arm64_en-US.msi`
-  **2,27 MiB**; kompilasi 2m 31s.
-- **Android**: APK release **6,59 MB** bertanda tangan V2 (RSA 4096, sertifikat
-  `CN=TrueFinace`), AAB Play Store **4,27 MB**; APK debug untuk diagnosis (ukurannya
+  `TrueFinace_0.9.0_arm64-setup.exe` **1,78 MiB**; kompilasi 3m 19s.
+- **Android**: APK release **6,94 MB** bertanda tangan V2 (RSA 4096, sertifikat
+  `CN=TrueFinace`), AAB Play Store **4,62 MB**; APK debug untuk diagnosis (ukurannya
   tidak stabil, pernah 118 MB dan 229 MB karena simbol). `versionName=0.9.0`,
   `versionCode=9000`.
 - Crate Rust dipecah menjadi `lib.rs` + `main.rs` (`crate-type = ["staticlib",

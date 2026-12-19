@@ -99,24 +99,53 @@ fn lan_address() -> Option<String> {
     }
 }
 
-/// Cari `server/hub.mjs` di beberapa kemungkinan lokasi.
-fn hub_entry(app: &tauri::AppHandle) -> Option<PathBuf> {
-    let mut candidates: Vec<PathBuf> = Vec::new();
-    if let Ok(cwd) = std::env::current_dir() {
-        candidates.push(cwd.join("server").join("hub.mjs"));
-        candidates.push(cwd.join("..").join("server").join("hub.mjs"));
+/// Lokasi berkas hub yang ditemukan, beserta folder akar yang dipakai sebagai cwd.
+struct HubEntry {
+    script: PathBuf,
+    root: PathBuf,
+    /// true kalau dijalankan dari folder hasil pemasangan (bukan folder proyek)
+    packaged: bool,
+}
+
+/// Tauri memberi path `\\?\C:\...` (verbatim). Node tidak bisa memakainya sebagai
+/// argumen skrip — `path.resolve` menafsirkannya sebagai UNC lalu gagal `lstat 'C:'`.
+/// Jadi awalan itu dibuang sebelum diteruskan ke proses.
+fn plain_path(path: PathBuf) -> PathBuf {
+    let text = path.to_string_lossy().to_string();
+    match text.strip_prefix(r"\\?\") {
+        Some(rest) => PathBuf::from(rest),
+        None => path,
     }
+}
+
+/// Semua lokasi yang dicoba, berurutan: folder resources dulu (aplikasi terpasang).
+fn hub_candidates(app: &tauri::AppHandle) -> Vec<(PathBuf, bool)> {
+    let mut candidates: Vec<(PathBuf, bool)> = Vec::new();
     if let Ok(res) = app.path().resource_dir() {
-        candidates.push(res.join("server").join("hub.mjs"));
+        candidates.push((res.join("server").join("hub.mjs"), true));
+    }
+    if let Ok(cwd) = std::env::current_dir() {
+        candidates.push((cwd.join("server").join("hub.mjs"), false));
+        candidates.push((cwd.join("..").join("server").join("hub.mjs"), false));
     }
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            candidates.push(dir.join("server").join("hub.mjs"));
-            candidates.push(dir.join("..").join("server").join("hub.mjs"));
-            candidates.push(dir.join("..").join("..").join("..").join("server").join("hub.mjs"));
+            candidates.push((dir.join("server").join("hub.mjs"), true));
+            candidates.push((dir.join("..").join("server").join("hub.mjs"), true));
         }
     }
-    candidates.into_iter().find(|p| p.exists())
+    candidates
+}
+
+/// Cari `server/hub.mjs` yang benar-benar ada.
+fn hub_entry(app: &tauri::AppHandle) -> Option<HubEntry> {
+    hub_candidates(app)
+        .into_iter()
+        .find(|(p, _)| p.exists())
+        .and_then(|(script, packaged)| {
+            let root = plain_path(script.parent()?.parent()?.to_path_buf());
+            Some(HubEntry { script: plain_path(script), root, packaged })
+        })
 }
 
 fn status_from(running: bool, code: Option<String>, expires: Option<String>, note: Option<String>) -> HubStatus {
@@ -175,29 +204,65 @@ async fn hub_start(app: tauri::AppHandle) -> Result<HubStatus, String> {
             return Ok(status_from(true, code, expires, note));
         }
 
-        let entry = hub_entry(&app).ok_or_else(|| {
-            "Berkas server/hub.mjs tidak ditemukan di dekat aplikasi. Jalankan `npm run hub` dari folder proyek."
-                .to_string()
-        })?;
-        let root = entry
-            .parent()
-            .and_then(|p| p.parent())
-            .map(|p| p.to_path_buf())
-            .ok_or_else(|| "Folder proyek tidak dikenali.".to_string())?;
+        let entry = match hub_entry(&app) {
+            Some(entry) => entry,
+            None => {
+                let tried: Vec<String> = hub_candidates(&app)
+                    .iter()
+                    .map(|(p, _)| p.display().to_string())
+                    .collect();
+                return Err(format!(
+                    "Berkas hub tidak ditemukan. Lokasi yang dicoba:\n{}",
+                    tried.join("\n")
+                ));
+            }
+        };
+
+        // Data hub: folder proyek saat dev, folder data aplikasi saat terpasang
+        // (folder program bisa terhapus saat pembaruan).
+        let data_dir = if entry.packaged {
+            app.path()
+                .app_data_dir()
+                .map(|d| d.join("hub"))
+                .unwrap_or_else(|_| entry.root.join("server").join("data"))
+        } else {
+            entry.root.join("server").join("data")
+        };
+        let _ = std::fs::create_dir_all(&data_dir);
+        let log_path = data_dir.join("hub.log");
 
         let mut command = Command::new("node");
         command
             .arg("--experimental-strip-types")
-            .arg(&entry)
-            .current_dir(&root)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null());
+            .arg(&entry.script)
+            .current_dir(&entry.root)
+            .env("TRUEFINACE_DATA", &data_dir)
+            .stdin(Stdio::null());
+
+        // keluaran hub disimpan supaya kegagalan bisa dijelaskan, bukan disembunyikan
+        match std::fs::OpenOptions::new().create(true).append(true).open(&log_path) {
+            Ok(mut file) => {
+                let _ = writeln!(
+                    file,
+                    "\n[hub] cwd={:?} script={:?} data={:?}",
+                    entry.root, entry.script, data_dir
+                );
+                if let Ok(clone) = file.try_clone() {
+                    command.stdout(Stdio::from(clone));
+                }
+                command.stderr(Stdio::from(file));
+            }
+            Err(_) => {
+                command.stdout(Stdio::null());
+                command.stderr(Stdio::null());
+            }
+        }
+
         #[cfg(windows)]
         command.creation_flags(CREATE_NO_WINDOW);
 
         command.spawn().map_err(|e| {
-            format!("Node.js tidak bisa dijalankan ({e}). Pastikan Node.js terpasang, atau jalankan `npm run hub` manual.")
+            format!("Node.js tidak bisa dijalankan ({e}). Hub butuh Node.js 22 atau lebih baru.")
         })?;
 
         let deadline = Instant::now() + Duration::from_secs(15);
@@ -209,7 +274,17 @@ async fn hub_start(app: tauri::AppHandle) -> Result<HubStatus, String> {
             std::thread::sleep(Duration::from_millis(300));
         }
 
-        Err("Hub belum menjawab dalam 15 detik. Coba jalankan `npm run hub` manual untuk melihat pesannya.".into())
+        let tail = std::fs::read_to_string(&log_path)
+            .map(|text| {
+                let start = text.len().saturating_sub(600);
+                text[start..].trim().to_string()
+            })
+            .unwrap_or_default();
+        if tail.is_empty() {
+            Err("Hub belum menjawab dalam 15 detik dan tidak menulis pesan apa pun.".into())
+        } else {
+            Err(format!("Hub belum menjawab dalam 15 detik. Catatan terakhir dari hub:\n{tail}"))
+        }
     })
     .await
     .map_err(|e| format!("gagal menjalankan tugas: {e}"))?
