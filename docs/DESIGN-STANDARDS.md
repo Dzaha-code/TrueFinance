@@ -101,12 +101,12 @@ Tanda yang harus dihindari, dan status repo ini:
 | Gradient ungu-biru di mana-mana | tidak dipakai |
 | Semua sudut radius 24 px termasuk tombol kecil | radius bertingkat: 32/24/16/999 |
 | Enam ukuran huruf dalam satu layar | 4 ukuran + display |
-| Teks paragraf di tengah | rata kiri, `max-width` 66ch |
+| Teks paragraf di tengah | rata kiri, `max-width` 34em (± 70 karakter) |
 | Emoji sebagai ikon | ikon SVG 1.5 px, monogram bank |
 | Bayangan di setiap kartu | hanya garis 1 px |
 | Kontras teks abu muda di atas putih | minimal 4.5:1, diuji skrip |
 | Animasi di semua elemen | hanya opacity/transform, 120–340 ms |
-| Label huruf besar di semua tempat | hanya label mikro (`.stat-label`) 11 px |
+| Label huruf besar di semua tempat | hanya label mikro (`.stat-label`, `th`) 12 px |
 | Tombol "Learn more" tanpa tujuan | setiap tombol punya aksi nyata |
 
 ## 7. Skill yang dipasang
@@ -139,3 +139,79 @@ node tools/e2e.mjs          # tangkapan layar 1440 & 390, cek overflow + error c
 
 Perubahan desain dianggap selesai hanya kalau: kontras lulus, tidak ada overflow di 390 px,
 tidak ada error console, dan tangkapan layar desktop + HP terlihat terisi (tidak ada slot kosong).
+
+
+## 9. Batas bawah tipografi (audit Impeccable, 19 Des 2026)
+
+Audit Impeccable menemukan 77 masalah di empat halaman. Yang paling sering: teks
+fungsional 10,2–10,9 px dan kontras 3,9:1. Aturannya sekarang eksplisit:
+
+| Peran | Ukuran minimum | Token |
+|---|---|---|
+| Teks isi (paragraf, ringkasan berita) | 13 px | `--text-sm` (.8125rem) |
+| Label mikro huruf besar (`th`, `.stat-label`, `.tag`, tag berita) | 12 px | .75rem |
+| Angka pendek di grafik (`.flow .lbl`) | 12 px | .75rem |
+| Teks pendukung (`.card-foot`, `.metric-note`, `.card-foot-note`) | 13 px | .8125rem |
+| Judul halaman | serif, 32–43 px | `clamp(2rem, 1.4rem + 1.6vw, 2.7rem)` |
+
+Tidak ada teks di bawah 11 px. Ukuran 11 px sendiri sudah dianggap batas, jadi
+label memakai 12 px supaya tidak mepet.
+
+### Kontras
+
+`--text-faint` diperbaiki di kedua tema dan sekarang diuji pada 4,5:1 (bukan 3:1):
+
+| Tema | Nilai | Kontras |
+|---|---|---|
+| terang | `#6b736b` di atas `#ffffff` | 4,9:1 |
+| gelap | `#8b948a` di atas `#151c17` | 5,5:1 |
+
+### Satu font untuk semuanya
+
+Sebelumnya `:root { --display: var(--font-sans) }` membuat **100 %** teks Plus Jakarta
+Sans — persis tanda "overused font". Sekarang:
+
+- **Instrument Serif** hanya untuk `h1` halaman, judul sheet, dan judul bulan di Laporan.
+- **Plus Jakarta Sans** untuk semua teks UI, label, dan **semua angka** (lewat `--num`),
+  karena angka perlu rata kolom dan `tabular-nums`.
+
+Porsinya sekitar 99 % sans / 1 % serif — cukup untuk memberi kontras editorial tanpa
+mengacak hierarki.
+
+### Kartu di dalam kartu
+
+Dua sumber temuan "nested cards":
+
+1. `.panel` (bingkai + radius 32 + bayangan) yang membungkus semua `.card`. Panel
+   sekarang transparan: halaman duduk langsung di kanvas, rail tetap mengambang.
+   Topbar memakai `color-mix` + `backdrop-filter`, bukan blok berbingkai.
+2. `.insight` yang tampil sebagai kartu kecil di dalam kartu. Sekarang berupa baris:
+   garis aksen 3 px di kiri, pemisah `border-top`, tanpa latar dan tanpa radius.
+
+### Panjang baris
+
+`ch` menipu untuk huruf kecil — 66ch ternyata ± 100 karakter. Semua blok teks panjang
+memakai `em`: `.hint` dan judul/ringkasan berita 34–36em (± 70–78 karakter). Di
+layar ≥ 1120 px daftar berita dibagi dua kolom supaya tidak ada baris 150 karakter.
+
+## 10. Alat ukur
+
+`tools/slop-check.mjs` mengukur DOM yang benar-benar dirender, bukan kode CSS:
+
+- teks dengan `font-size` < 11 px (elemen dengan teks langsung)
+- kontras warna teks terhadap latar efektif (menyusun `background-color` berlapis)
+- kartu bersarang (surface berbingkai di dalam surface berbingkai)
+- urutan heading yang melompat
+- baris > 80 karakter
+- porsi tiap keluarga font
+
+```bash
+node tools/slop-check.mjs --theme dark
+node tools/slop-check.mjs --theme light
+```
+
+Targetnya **0 temuan** di beranda, laporan, berita, dan pengaturan untuk kedua tema.
+Angka sebelum/sesudah: **160 → 0**. Setiap butir Impeccable (19 beranda, 16 laporan,
+34 berita, 8 pengaturan) sudah ditangani di sumbernya; jalankan ulang Impeccable di
+browser untuk memastikan dari sisi alat itu sendiri, karena skrip di repo ini memakai
+aturan yang sama tetapi implementasinya sendiri.

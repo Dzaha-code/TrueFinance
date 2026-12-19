@@ -3,11 +3,18 @@
  * supaya keduanya menghasilkan bentuk item yang sama.
  */
 
+/** Cakupan berita: dalam negeri atau mancanegara. */
+export type NewsScope = 'lokal' | 'internasional';
+/** Bahasa artikel: Indonesia atau Inggris. */
+export type NewsLang = 'id' | 'en';
+
 export interface RssSource {
   id: string;
   name: string;
   tag: string;
   url: string;
+  scope?: NewsScope;
+  lang?: NewsLang;
 }
 
 export interface RssItem {
@@ -18,6 +25,8 @@ export interface RssItem {
   source: string;
   sourceName: string;
   tag: string;
+  scope: NewsScope;
+  lang: NewsLang;
   publishedAt: string | null;
 }
 
@@ -86,6 +95,8 @@ export function parseFeed(xml: string, source: RssSource, max = 60): RssItem[] {
       source: source.id,
       sourceName: source.name,
       tag: source.tag,
+      scope: source.scope ?? 'lokal',
+      lang: source.lang ?? 'id',
       publishedAt: parseDate(pick(block, 'pubDate') || pick(block, 'published') || pick(block, 'updated') || pick(block, 'dc:date'))
     });
     if (out.length >= max) break;

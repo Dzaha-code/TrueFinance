@@ -24,7 +24,7 @@ const PAIRS = [
   // mode terang
   ['teks / surface', '#121712', '#ffffff', 4.5],
   ['teks-muted / surface', '#5f675f', '#ffffff', 4.5],
-  ['teks-faint / surface', '#8a918a', '#ffffff', 3],
+  ['teks-faint / surface', '#6b736b', '#ffffff', 4.5],
   ['teks / canvas', '#121712', '#f1f3ef', 4.5],
   ['on-ink / ink', '#ffffff', '#121712', 4.5],
   ['on-accent / accent', '#0b1a10', '#3fd07f', 4.5],
@@ -38,7 +38,7 @@ const PAIRS = [
   // mode gelap
   ['teks / surface (gelap)', '#eef3ee', '#151c17', 4.5],
   ['teks-muted / surface (gelap)', '#a0aba3', '#151c17', 4.5],
-  ['teks-faint / surface (gelap)', '#6f7a72', '#151c17', 3],
+  ['teks-faint / surface (gelap)', '#8b948a', '#151c17', 4.5],
   ['on-ink / ink (gelap)', '#0a0e0b', '#eef3ee', 4.5],
   ['on-accent / accent (gelap)', '#0b1a10', '#3fd07f', 4.5],
   ['accent-strong / surface (gelap)', '#5ee79a', '#151c17', 4.5],

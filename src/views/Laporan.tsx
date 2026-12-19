@@ -126,7 +126,7 @@ export function Laporan() {
                   }}
                 />
               </div>
-              <span className="hint" style={{ fontSize: '.68rem', color: t.period === period ? 'var(--ink)' : 'var(--muted)' }}>
+              <span className="hint" style={{ fontSize: '.75rem', color: t.period === period ? 'var(--ink)' : 'var(--muted)' }}>
                 {monthShortLabel(t.period)}
               </span>
             </div>

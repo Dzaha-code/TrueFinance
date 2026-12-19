@@ -101,15 +101,15 @@ export function Aset() {
         <div className="grid-3" style={{ marginTop: 18 }}>
           <div>
             <span className="stat-label">Saldo akun</span>
-            <div style={{ fontFamily: 'var(--display)', fontSize: '1.25rem', color: 'var(--ink)' }}><Money value={breakdown.cash} /></div>
+            <div style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, fontSize: '1.25rem', color: 'var(--ink)' }}><Money value={breakdown.cash} /></div>
           </div>
           <div>
             <span className="stat-label">Nilai aset</span>
-            <div style={{ fontFamily: 'var(--display)', fontSize: '1.25rem', color: 'var(--ink)' }}><Money value={breakdown.assets} /></div>
+            <div style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, fontSize: '1.25rem', color: 'var(--ink)' }}><Money value={breakdown.assets} /></div>
           </div>
           <div>
             <span className="stat-label">Utang</span>
-            <div style={{ fontFamily: 'var(--display)', fontSize: '1.25rem', color: 'var(--expense)' }}>− <Money value={breakdown.debts} /></div>
+            <div style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, fontSize: '1.25rem', color: 'var(--expense)' }}>− <Money value={breakdown.debts} /></div>
           </div>
         </div>
       </div>

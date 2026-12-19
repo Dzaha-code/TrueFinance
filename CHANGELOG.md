@@ -2,6 +2,47 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.8.0] — 2026-12-19
+
+Slop pass: tipografi, kontras, kartu bersarang, dan saringan berita.
+
+### Ditambahkan
+- **Berita: cakupan + bahasa.** `SOURCES` di `server/news.mjs` sekarang punya `scope`
+  (lokal/internasional) dan `lang` (id/en). 12 sumber: 5 Indonesia lokal, 2 Indonesia
+  internasional (Antara Dunia, Kontan Global), 5 English internasional (BBC Business,
+  The Guardian, CNBC World, NYT Business, MarketWatch).
+- Dua saringan bertingkat di halaman Berita (`Cakupan`, `Bahasa`) dengan chip sumber
+  yang ikut menyempit. Kombinasi yang tidak punya sumber (English + Lokal) menampilkan
+  penjelasan dan dua tombol pindah, bukan daftar kosong.
+- `tools/slop-check.mjs`: audit DOM (teks < 11 px, kontras, kartu bersarang, lompatan
+  heading, baris > 80 karakter, porsi font) untuk kedua tema.
+- `tools/news-facets.mjs`: uji saringan cakupan/bahasa, atribut `lang`, dan urutan heading.
+
+### Diperbaiki
+- **Teks fungsional 10,2–10,9 px dinaikkan**: label `th`, `.stat-label`, `.tag` insight,
+  `.flow .lbl`, `news-tag`, `news-count`, label field, dan label bulan di Laporan.
+  Semua teks sekarang ≥ 11 px; label mikro 12 px.
+- **Kontras teks samar**: `--text-faint` 3,9:1 → 5,5:1 (gelap) dan 3,3:1 → 4,9:1 (terang).
+  `tools/contrast.mjs` sekarang menguji keduanya pada 4,5:1, bukan 3:1.
+- **Kartu di dalam kartu dihapus**: `.panel` transparan (halaman duduk di kanvas, rail
+  tetap mengambang), `.insight` jadi baris bergaris pemisah tanpa bingkai.
+- **Satu font untuk semuanya dihapus**: override `--display: var(--font-sans)` dibuang.
+  Instrument Serif kembali untuk `h1` halaman, judul sheet, dan judul bulan; angka tetap
+  Plus Jakarta Sans lewat `--num`. Porsi font 100 % → 99 % sans / 1 % serif.
+- **Baris terlalu panjang**: `max-width` pindah dari `ch` ke `em` (34–36em ± 70–78
+  karakter); daftar berita dua kolom di ≥ 1120 px.
+- **Heading berita h1 → h3** diperbaiki jadi `h2`.
+- Kartu metrik: isi sekarang menempel atas (bukan mengambang di tengah) dan catatan
+  kosong tidak lagi menggantung di dasar kartu.
+- HP: kontrol berita tidak lagi memakan enam baris — saringan tetap terlihat, chip sumber
+  digeser satu baris.
+
+### Diukur
+- `tools/slop-check.mjs`: **160 → 0 temuan** (beranda 38, laporan 24, berita 82,
+  pengaturan 16) pada tema gelap dan terang.
+- `npm test` 54/54 · `tools/contrast.mjs` 23/23 · `tools/e2e.mjs` 13 tangkapan, 0 error ·
+  sync · mcp · pair · news · news-nohub · tour-guard · news-facets semua lulus.
+
 ## [0.7.3] — 2026-12-19
 
 Audit kualitas penuh (Lighthouse + 13 skill) dan perbaikan performa awal.
