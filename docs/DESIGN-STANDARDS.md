@@ -109,7 +109,28 @@ Tanda yang harus dihindari, dan status repo ini:
 | Label huruf besar di semua tempat | hanya label mikro (`.stat-label`) 11 px |
 | Tombol "Learn more" tanpa tujuan | setiap tombol punya aksi nyata |
 
-## 7. Cara memeriksa
+## 7. Skill yang dipasang
+
+Empat skill dari skills.sh dipasang ke agen (level akun, dipakai semua agen di akun ini):
+
+| Skill | Sumber | Kegunaan |
+|---|---|---|
+| `web-design-guidelines` | `vercel-labs/agent-skills` | 191 aturan Web Interface Guidelines + format temuan `file:line` |
+| `impeccable` | `pbakaus/impeccable` | polesan detail UI (jarak, hierarki, konsistensi) |
+| `review-animations` | `emilkowalski/skills` | menilai gerak: durasi, easing, interruptible |
+| `web-quality-audit` | `addyosmani/web-quality-skills` | audit kualitas menyeluruh (performa, aksesibilitas) |
+
+Hasil audit pertama terhadap repo ini:
+
+| Temuan | Tindakan |
+|---|---|
+| `theme-color` tidak ada | ditambahkan di `index.html`, diperbarui di `useTheme()` saat tema berganti |
+| `color-scheme` belum diset per tema | `:root` light, `[data-theme='dark']` dark — scrollbar & kontrol bawaan ikut gelap |
+| tidak ada `touch-action` | `manipulation` pada tombol/tautan/input, `-webkit-tap-highlight-color: transparent` |
+| sheet bisa "merembet" scroll | `overscroll-behavior: contain` pada `.sheet` dan `.overlay` |
+| `.input:focus { outline: none }` | **diterima**: ada cincin `box-shadow` 3 px sebagai pengganti, dan `:focus-visible` global tetap berlaku |
+
+## 8. Cara memeriksa
 
 ```bash
 node tools/contrast.mjs     # 23 pasang warna, harus lulus semua

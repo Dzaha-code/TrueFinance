@@ -1,7 +1,7 @@
 {
   "name": "truefinace",
   "private": true,
-  "version": "0.7.1",
+  "version": "0.7.2",
   "type": "module",
   "description": "TrueFinace — aplikasi keuangan pribadi local-first (Tauri 2 + React + TypeScript)",
   "scripts": {

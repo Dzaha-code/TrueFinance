@@ -2,6 +2,25 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.7.2] — 2026-12-19
+
+Skill desain dipasang, lalu audit Web Interface Guidelines dijalankan dan diperbaiki.
+
+### Ditambahkan
+- Empat skill dari skills.sh (level akun, berlaku untuk semua agen):
+  `web-design-guidelines` (vercel-labs), `impeccable` (pbakaus),
+  `review-animations` (emilkowalski), `web-quality-audit` (addyosmani).
+
+### Diperbaiki (hasil audit `web-design-guidelines`)
+- `theme-color` belum ada → ditambahkan di `index.html` dan diperbarui otomatis saat tema berganti, jadi bilah browser/status bar HP ikut warna kanvas.
+- `color-scheme` belum diset per tema → `:root` light, `[data-theme='dark']` dark; scrollbar, `<select>`, dan date picker bawaan tidak lagi putih di tema gelap.
+- `touch-action: manipulation` pada tombol/tautan/input untuk menghapus jeda double-tap; `-webkit-tap-highlight-color: transparent` menghapus kilatan biru.
+- `overscroll-behavior: contain` pada `.sheet` dan `.overlay` supaya men-scroll di dalam panel tidak merembet ke halaman di belakangnya.
+- `.input:focus { outline: none }` **dipertahankan** dengan alasan tertulis: ada cincin `box-shadow` 3 px sebagai pengganti, dan aturan `:focus-visible` global tetap menambahkan outline untuk keyboard.
+
+### Catatan
+- Sebelumnya saya menyimpulkan skill-skill itu "tidak tersedia". Itu salah: saya hanya memeriksa katalog internal, bukan skills.sh. Keempatnya ternyata ada (497K, 999K, 391K, 44K pemasangan) dan berhasil dipasang.
+
 ## [0.7.1] — 2026-12-19
 
 Perbaikan berita tanpa hub, standar tipografi, dan rencana sinkronisasi akun.

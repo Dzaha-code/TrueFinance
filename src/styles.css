@@ -1291,3 +1291,19 @@ p, li, .hint { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   .card, .btn, .chip, .navlink, .icon-btn, .nav-pills button { transition: none; }
 }
+
+/* ============================================================
+   Perbaikan audit Web Interface Guidelines (vercel-labs)
+   lihat docs/DESIGN-STANDARDS.md bagian 7
+   ============================================================ */
+
+/* kontrol bawaan (scrollbar, select, datepicker) ikut tema */
+:root { color-scheme: light; }
+[data-theme='dark'] { color-scheme: dark; }
+
+/* sentuhan: hilangkan kilatan biru bawaan, hilangkan jeda double-tap */
+body { -webkit-tap-highlight-color: transparent; }
+button, a, input, select, textarea, label, .chip, .navlink, .bnav button { touch-action: manipulation; }
+
+/* panel & overlay tidak boleh "merembet" men-scroll halaman di belakangnya */
+.sheet, .overlay { overscroll-behavior: contain; }

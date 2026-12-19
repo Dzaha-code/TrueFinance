@@ -79,6 +79,10 @@ function useTheme() {
       const dark = mode === 'dark' || (mode === 'system' && media.matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       document.documentElement.lang = db.settings.lang;
+      // bilah browser / status bar HP ikut warna kanvas (Web Interface Guidelines)
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', dark ? '#0A0E0B' : '#F1F3EF');
     };
     apply();
     media.addEventListener('change', apply);
