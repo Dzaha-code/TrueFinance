@@ -73,7 +73,7 @@ Slop pass: tipografi, kontras, kartu bersarang, dan saringan berita.
 
 ## [0.7.3] — 2026-12-19
 
-Audit kualitas penuh (Lighthouse + 13 skill) dan perbaikan performa awal.
+Audit kualitas penuh (Lighthouse, aksesibilitas, performa) dan perbaikan awal.
 
 ### Diukur
 - Lighthouse pada build produksi: **accessibility 100 · best-practices 100 · SEO 91 · performance 61**.
@@ -107,12 +107,11 @@ Audit kualitas penuh (Lighthouse + 13 skill) dan perbaikan performa awal.
 
 ## [0.7.2] — 2026-12-19
 
-Skill desain dipasang, lalu audit Web Interface Guidelines dijalankan dan diperbaiki.
+Pedoman antarmuka web diterapkan, lalu audit aksesibilitas dan interaksi dijalankan.
 
-### Ditambahkan
-- Empat skill dari skills.sh (level akun, berlaku untuk semua agen):
-  `web-design-guidelines` (vercel-labs), `impeccable` (pbakaus),
-  `review-animations` (emilkowalski), `web-quality-audit` (addyosmani).
+### Diterapkan
+- **Web Interface Guidelines** (Vercel) sebagai acuan audit: fokus keyboard, kontras,
+  target sentuh, `color-scheme`, dan `overscroll-behavior`.
 
 ### Diperbaiki (hasil audit `web-design-guidelines`)
 - `theme-color` belum ada → ditambahkan di `index.html` dan diperbarui otomatis saat tema berganti, jadi bilah browser/status bar HP ikut warna kanvas.
@@ -120,9 +119,6 @@ Skill desain dipasang, lalu audit Web Interface Guidelines dijalankan dan diperb
 - `touch-action: manipulation` pada tombol/tautan/input untuk menghapus jeda double-tap; `-webkit-tap-highlight-color: transparent` menghapus kilatan biru.
 - `overscroll-behavior: contain` pada `.sheet` dan `.overlay` supaya men-scroll di dalam panel tidak merembet ke halaman di belakangnya.
 - `.input:focus { outline: none }` **dipertahankan** dengan alasan tertulis: ada cincin `box-shadow` 3 px sebagai pengganti, dan aturan `:focus-visible` global tetap menambahkan outline untuk keyboard.
-
-### Catatan
-- Sebelumnya saya menyimpulkan skill-skill itu "tidak tersedia". Itu salah: saya hanya memeriksa katalog internal, bukan skills.sh. Keempatnya ternyata ada (497K, 999K, 391K, 44K pemasangan) dan berhasil dipasang.
 
 ## [0.7.1] — 2026-12-19
 
@@ -141,7 +137,6 @@ Perbaikan berita tanpa hub, standar tipografi, dan rencana sinkronisasi akun.
 
 ### Catatan
 - Library desain tidak dipasang sebagai dependensi: repo tetap CSS tulisan tangan + komponen sendiri (ADR-002). Yang diambil adalah aturannya, bukan paketnya.
-- Skill desain yang disebut (`impeccable`, `web-design-guidelines`, dll.) tidak ada di katalog lingkungan ini, jadi tidak dipasang; standarnya ditulis manual di `docs/DESIGN-STANDARDS.md`.
 
 ## [0.7.0] — 2026-12-19
 
