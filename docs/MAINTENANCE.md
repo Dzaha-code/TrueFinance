@@ -21,7 +21,7 @@
 1. Tulis spec singkat di `docs/specs/<fitur>.md` (tujuan, alur, kriteria penerimaan, kasus tepi).
 2. Logika uang masuk ke `src/domain/` sebagai fungsi murni; UI tidak menghitung.
 3. Tambah tes sebelum menyentuh UI.
-4. Perbarui `PROGRESS.md` dan `CHANGELOG.md`.
+4. Perbarui `CHANGELOG.md`; catatan kerja harian ditulis di `notes/` (lokal, tidak ikut repo).
 
 ## Rilis
 

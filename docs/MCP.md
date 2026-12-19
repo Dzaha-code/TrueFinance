@@ -23,7 +23,7 @@ node --experimental-strip-types tools/mcp-server.mjs
 Jalankan dari **direktori proyek** ini, atau pakai path absolut, misalnya:
 
 ```
-node --experimental-strip-types C:\Users\Dzaha\AccioWork\2026-11-24-20-42-06\truefinace\tools\mcp-server.mjs
+node --experimental-strip-types <folder-proyek>\tools\mcp-server.mjs
 ```
 
 Butuh Node 22 (memakai `--experimental-strip-types` untuk mengimpor logika domain
@@ -73,8 +73,8 @@ lokal memakai `type: "local"` dan `command` berupa array):
   "mcpServers": {
     "truefinace": {
       "command": "node",
-      "args": ["--experimental-strip-types", "C:/Users/Dzaha/AccioWork/2026-11-24-20-42-06/truefinace/tools/mcp-server.mjs"],
-      "env": { "TRUEFINACE_DATA": "C:/Users/Dzaha/AccioWork/2026-11-24-20-42-06/truefinace/server/data" }
+      "args": ["--experimental-strip-types", "<folder-proyek>/tools/mcp-server.mjs"],
+      "env": { "TRUEFINACE_DATA": "<folder-proyek>/server/data" }
     }
   }
 }

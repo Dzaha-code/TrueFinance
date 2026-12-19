@@ -29,14 +29,15 @@ menunjukkan arah lewat catatan yang menjelaskan alasannya.
 
 | | |
 |---|---|
-| Versi | **0.7.0** (lihat [CHANGELOG.md](CHANGELOG.md)) |
+| Versi | **0.8.1** (lihat [CHANGELOG.md](CHANGELOG.md)) |
 | Tahap | M0–M6 selesai · M7 (SQLite) sebagian · M8 (UX/desain) sebagian besar · **M9 (packaging) ditahan** |
 | Tes | **54 lulus**, 0 gagal (`npm test`) |
-| Build | Vite ± 2 detik · JS 437 kB (133 kB gzip) · CSS 40 kB (9 kB gzip) |
-| Verifikasi | 24 tangkapan layar di [`docs/screenshots`](docs/screenshots), 0 error console, 0 overflow di 390 px |
-| Belum dijalankan | Installer desktop, APK Android, audit screen reader dengan alat nyata |
+| Build | Vite ± 1,7 detik · JS 406 kB (121 kB gzip) + layar sambutan 40 kB (15 kB gzip) · CSS 44,5 kB (9,9 kB gzip) |
+| Verifikasi | 23 tangkapan layar di [`docs/screenshots`](docs/screenshots), 0 error console, 0 overflow di 390 px, 0 temuan audit slop |
+| Belum dijalankan | Installer desktop, APK Android, audit screen reader dengan alat nyata, uji perangkat fisik |
 
-Status terperinci dan apa yang **belum** diverifikasi selalu ada di [PROGRESS.md](PROGRESS.md).
+Riwayat perubahan ada di [CHANGELOG.md](CHANGELOG.md). Catatan kerja harian dan daftar tugas
+manusia disimpan di `notes/` — folder itu sengaja tidak ikut repo.
 
 ## Cara menjalankan
 

@@ -24,3 +24,6 @@ server/data/
 
 # sisa alat tulis
 .write-test
+
+# catatan kerja & handoff (lokal, tidak pernah masuk repo)
+notes/

@@ -10,7 +10,7 @@ const chrome = spawn(CHROME, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
   '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader',
   '--remote-debugging-port=' + CDP,
-  '--user-data-dir=C:\\Users\\Dzaha\\AccioWork\\2026-11-24-20-42-06\\truefinace\\.chrome-motion',
+  '--user-data-dir=' + process.cwd() + '/.chrome-motion',
   'about:blank'
 ], { stdio: ['ignore', 'ignore', 'pipe'] });
 

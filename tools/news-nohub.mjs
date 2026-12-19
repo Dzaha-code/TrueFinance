@@ -16,7 +16,7 @@ local.settings.tourDone = true;
 const chrome = spawn(CHROME, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
   '--force-color-profile=srgb', '--remote-debugging-port=' + CDP,
-  '--user-data-dir=C:\\Users\\Dzaha\\AccioWork\\2026-11-24-20-42-06\\truefinace\\.chrome-nohub',
+  '--user-data-dir=' + process.cwd() + '/.chrome-nohub',
   'about:blank'
 ], { stdio: ['ignore', 'ignore', 'pipe'] });
 

@@ -38,7 +38,7 @@ git push -u origin feature/m7-sqlite
 2. `npm run typecheck && npm test` wajib lulus sebelum push (CI juga menjalankannya).
 3. Nomor versi di `package.json` dinaikkan saat merge ke `main`, disertai entri `CHANGELOG.md`.
 4. Perubahan yang mengubah perilaku data (skema, migrasi, sinkronisasi) wajib menambah tes.
-5. `PROGRESS.md` diperbarui jujur: sebutkan yang **belum** diverifikasi.
+5. `CHANGELOG.md` diperbarui jujur: sebutkan yang **belum** diverifikasi.
 
 ## Lisensi
 

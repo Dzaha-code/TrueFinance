@@ -110,16 +110,12 @@ Tanda yang harus dihindari, dan status repo ini:
 | Satu keluarga huruf untuk semua teks | sans untuk UI/angka, serif untuk judul |
 | Tombol "Learn more" tanpa tujuan | setiap tombol punya aksi nyata |
 
-## 7. Skill yang dipasang
+## 7. Sumber aturan desain
 
-Empat skill dari skills.sh dipasang ke agen (level akun, dipakai semua agen di akun ini):
-
-| Skill | Sumber | Kegunaan |
-|---|---|---|
-| `web-design-guidelines` | `vercel-labs/agent-skills` | 191 aturan Web Interface Guidelines + format temuan `file:line` |
-| `impeccable` | `pbakaus/impeccable` | polesan detail UI (jarak, hierarki, konsistensi) |
-| `review-animations` | `emilkowalski/skills` | menilai gerak: durasi, easing, interruptible |
-| `web-quality-audit` | `addyosmani/web-quality-skills` | audit kualitas menyeluruh (performa, aksesibilitas) |
+Aturan di atas diringkas dari **Web Interface Guidelines** (Vercel), panduan tipografi
+**Impeccable**, catatan **Emil Kowalski** soal gerak, dan `DESIGN.md` milik proyek ini.
+Tidak ada paket desain yang dipasang ke aplikasi: semuanya diterjemahkan menjadi CSS
+tangan (ADR-002 dan ADR-015).
 
 Hasil audit pertama terhadap repo ini:
 

@@ -32,7 +32,7 @@ const chrome = spawn(CHROME, [
   '--hide-scrollbars',
   '--force-color-profile=srgb',
   `--remote-debugging-port=${PORT}`,
-  '--user-data-dir=C:\\Users\\Dzaha\\AccioWork\\2026-11-24-20-42-06\\truefinace\\.chrome-slop',
+  '--user-data-dir=' + process.cwd() + '/.chrome-slop',
   'about:blank'
 ], { stdio: ['ignore', 'ignore', 'pipe'] });
 

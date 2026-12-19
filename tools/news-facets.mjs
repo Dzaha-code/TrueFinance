@@ -21,7 +21,7 @@ const chrome = spawn(CHROME, [
   '--disable-gpu',
   '--hide-scrollbars',
   `--remote-debugging-port=${PORT}`,
-  '--user-data-dir=C:\\Users\\Dzaha\\AccioWork\\2026-11-24-20-42-06\\truefinace\\.chrome-facets',
+  '--user-data-dir=' + process.cwd() + '/.chrome-facets',
   'about:blank'
 ], { stdio: ['ignore', 'ignore', 'pipe'] });
 

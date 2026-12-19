@@ -26,7 +26,7 @@ const chrome = spawn(CHROME, [
   '--force-color-profile=srgb', '--enable-unsafe-swiftshader',
   '--use-gl=angle', '--use-angle=swiftshader',
   `--remote-debugging-port=${PORT}`,
-  '--user-data-dir=C:\\Users\\Dzaha\\AccioWork\\2026-11-24-20-42-06\\truefinace\\.chrome-g',
+  '--user-data-dir=' + process.cwd() + '/.chrome-g',
   'about:blank'
 ], { stdio: ['ignore', 'ignore', 'pipe'] });
 
