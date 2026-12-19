@@ -249,7 +249,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
               <span>Langkah {index + 1} dari {STEPS.length}</span>
               <button type="button" className="btn btn-quiet btn-sm" onClick={stop}>Lewati</button>
             </div>
-            <h3>{step.final ? finalTitle : step.title}</h3>
+            <h2>{step.final ? finalTitle : step.title}</h2>
             <p>{step.final ? finalBody : step.body}</p>
 
             {step.final ? (

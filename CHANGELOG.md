@@ -2,6 +2,34 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.8.1] — 2026-12-19
+
+Sisa temuan Impeccable: font yang terlalu umum, kontras monogram, dan heading tour.
+
+### Diubah
+- **Font UI: Plus Jakarta Sans → Instrument Sans** (ADR-018). Plus Jakarta adalah
+  salah satu huruf paling sering dipakai generator UI, jadi namanya sendiri sudah
+  menjadi sinyal "template" (audit tetap menandainya di 97–99 % teks). Instrument Sans
+  satu superfamili dengan Instrument Serif, punya tabular figures, dan metriknya hampir
+  sama (teks 13 px: 212 px vs 213 px) sehingga layout tidak bergeser. Berkas font lama
+  dihapus; `tools/fetch-fonts.mjs` diperbarui.
+- **Judul dialog tour** naik dari `h3` ke `h2` dan memakai Instrument Serif, jadi
+  halaman tidak lagi melompat dari `h1` ke `h3`.
+
+### Diperbaiki
+- **Monogram bank/e-wallet** memakai teks putih di atas warna merek: DANA 3,5:1 dan
+  warna akun kustom 3,6:1. `src/lib/color.ts` sekarang memilih putih atau hijau-gelap
+  berdasarkan kontras; hasil terukur 4,6–6,5:1.
+- **Ringkasan berita berisi HTML mentah** (The Guardian mengirim HTML yang di-escape).
+  `stripHtml` sekarang men-decode entitas lebih dulu, baru membuang tag. Terverifikasi:
+  8 dari 8 ringkasan Guardian bersih.
+- **Chip sumber berita** tidak lagi menumpuk tiga baris saat 13 sumber aktif; baris
+  chip digeser mendatar.
+
+### Diukur
+- `tools/slop-check.mjs` (kini termasuk halaman **akun**): **0 temuan** di 5 halaman,
+  tema gelap dan terang.
+- 54/54 tes · kontras 23/23 · e2e 13 tangkapan 0 error · news-facets lulus.
 ## [0.8.0] — 2026-12-19
 
 Slop pass: tipografi, kontras, kartu bersarang, dan saringan berita.

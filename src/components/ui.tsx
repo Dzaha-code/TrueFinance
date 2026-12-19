@@ -4,6 +4,7 @@ import {
 } from 'react';
 import { formatNumber, formatRp } from '../lib/money.ts';
 import type { Institution } from '../data/institutions.ts';
+import { inkOn } from '../lib/color.ts';
 
 /* ------------------------------------------------------------------ ikon */
 
@@ -315,7 +316,10 @@ export function InstitutionMark({ inst, size = 34 }: { inst: Institution; size?:
   return (
     <span
       className="mark"
-      style={{ background: inst.color, width: size, height: size, borderRadius: Math.round(size * 0.3) }}
+      style={{
+        background: inst.color, color: inkOn(inst.color),
+        width: size, height: size, borderRadius: Math.round(size * 0.3)
+      }}
       aria-hidden="true"
     >
       {inst.short}

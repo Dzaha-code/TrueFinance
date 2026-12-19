@@ -6,7 +6,7 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 
 const FAMILIES = [
-  { css: 'Plus+Jakarta+Sans:wght@400..700', file: 'plus-jakarta-sans.woff2', family: 'Plus Jakarta Sans' },
+  { css: 'Instrument+Sans:wght@400..700', file: 'instrument-sans.woff2', family: 'Instrument Sans' },
   { css: 'Instrument+Serif:ital@0;1', file: 'instrument-serif.woff2', family: 'Instrument Serif' }
 ];
 

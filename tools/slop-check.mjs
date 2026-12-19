@@ -17,7 +17,7 @@ import { spawn } from 'node:child_process';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const PORT = 9334;
 const DEMO = 'http://localhost:5274/index-demo.html';
-const ROUTES = ['beranda', 'laporan', 'berita', 'pengaturan'];
+const ROUTES = ['beranda', 'akun', 'laporan', 'berita', 'pengaturan'];
 
 const args = process.argv.slice(2);
 const theme = args.includes('--theme') ? args[args.indexOf('--theme') + 1] : 'dark';

@@ -5,6 +5,7 @@ import { BANK_LIST, EWALLET_LIST, institutionById, type Institution } from '../d
 import { formatTyping, parseAmount } from '../lib/money.ts';
 import { hashPin, randomBytes } from '../lib/crypto.ts';
 import { uid } from '../lib/ids.ts';
+import { inkOn } from '../lib/color.ts';
 import { Icon, Logo } from '../components/ui.tsx';
 // dimuat terpisah: layar sambutan membawa WebGL (GradientASCII + ASCIIText),
 // jadi pengguna yang sudah onboarding tidak perlu mengunduhnya sama sekali
@@ -174,7 +175,7 @@ export function Onboarding() {
                         ? setAccounts((prev) => prev.filter((a) => a.institution !== inst.id))
                         : addInstitution(inst))}
                     >
-                      <span className="mark" style={{ background: inst.color }}>{inst.short}</span>
+                      <span className="mark" style={{ background: inst.color, color: inkOn(inst.color) }}>{inst.short}</span>
                       {inst.name}
                     </button>
                   );
@@ -197,7 +198,7 @@ export function Onboarding() {
                         ? setAccounts((prev) => prev.filter((a) => a.institution !== inst.id))
                         : addInstitution(inst))}
                     >
-                      <span className="mark" style={{ background: inst.color }}>{inst.short}</span>
+                      <span className="mark" style={{ background: inst.color, color: inkOn(inst.color) }}>{inst.short}</span>
                       {inst.name}
                     </button>
                   );
@@ -210,7 +211,7 @@ export function Onboarding() {
                 const inst = institutionById(a.institution);
                 return (
                   <div className="acct-row" key={a.key}>
-                    <span className="mark" style={{ background: a.color }} aria-hidden="true">
+                    <span className="mark" style={{ background: a.color, color: inkOn(a.color) }} aria-hidden="true">
                       {inst ? inst.short : (a.name || '?').slice(0, 2).toUpperCase()}
                     </span>
                     <input

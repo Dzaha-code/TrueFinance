@@ -137,3 +137,11 @@
 - Alasan: satu sumber kebenaran; tidak ada duplikasi rumus saldo/budget; agen tidak perlu tahu protokol hub.
 - Konsekuensi: butuh Node 22 dan berkas data bersama; bila hub menulis bersamaan, kunci berkas memperlambat tetapi tidak mengunci transaksi antardua penulis secara sempurna (risiko rendah untuk satu pengguna). Tool MCP sengaja dibatasi pada baca + catat transaksi; belum ada tool hapus/ubah.
 - Status: Diterima
+
+## ADR-018: Font UI diganti ke Instrument Sans (menggantikan pasangan di ADR-011)
+- Tanggal: 2026-12-19
+- Konteks: audit Impeccable menandai "overused font" karena Plus Jakarta Sans dipakai untuk 97-100% teks. Plus Jakarta Sans adalah salah satu huruf paling sering muncul di dashboard buatan generator, jadi produk ini terlihat seperti template meski layout-nya sudah khas.
+- Keputusan: UI memakai **Instrument Sans** (400-700, variabel, OFL), berpasangan dengan **Instrument Serif** yang sudah dipakai untuk judul. Keduanya satu superfamili, jadi serif dan sans-nya memang dirancang berdampingan. Angka tetap sans (lewat `--num`) karena Instrument Sans punya tabular figures - diuji: lebar "1111" dan "8888" sama (96 px pada 40 px).
+- Alasan: (a) menghapus sinyal "template" tanpa mengorbankan keterbacaan; (b) metrik hampir sama dengan font lama (teks 13 px: 212 px vs 213 px), jadi layout tidak bergeser; (c) tetap satu keluarga huruf, ukuran unduh mirip (29 KB vs 27 KB).
+- Konsekuensi: `public/fonts/plus-jakarta-sans.woff2` dihapus; `tools/fetch-fonts.mjs` diperbarui. Dokumen/screenshot lama masih menyebut Plus Jakarta Sans.
+- Status: Diterima

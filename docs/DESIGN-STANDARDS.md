@@ -107,6 +107,7 @@ Tanda yang harus dihindari, dan status repo ini:
 | Kontras teks abu muda di atas putih | minimal 4.5:1, diuji skrip |
 | Animasi di semua elemen | hanya opacity/transform, 120–340 ms |
 | Label huruf besar di semua tempat | hanya label mikro (`.stat-label`, `th`) 12 px |
+| Satu keluarga huruf untuk semua teks | sans untuk UI/angka, serif untuk judul |
 | Tombol "Learn more" tanpa tujuan | setiap tombol punya aksi nyata |
 
 ## 7. Skill yang dipasang
@@ -169,14 +170,26 @@ label memakai 12 px supaya tidak mepet.
 ### Satu font untuk semuanya
 
 Sebelumnya `:root { --display: var(--font-sans) }` membuat **100 %** teks Plus Jakarta
-Sans — persis tanda "overused font". Sekarang:
+Sans — persis tanda "overused font". Dua langkah memperbaikinya:
 
-- **Instrument Serif** hanya untuk `h1` halaman, judul sheet, dan judul bulan di Laporan.
-- **Plus Jakarta Sans** untuk semua teks UI, label, dan **semua angka** (lewat `--num`),
-  karena angka perlu rata kolom dan `tabular-nums`.
+1. **Judul kembali serif.** **Instrument Serif** untuk `h1` halaman, judul sheet/tour,
+   dan judul bulan di Laporan. Angka tetap sans lewat `--num`, karena angka butuh
+   rata kolom (`tabular-nums`).
+2. **Font UI diganti** dari Plus Jakarta Sans ke **Instrument Sans** (ADR-018).
+   Plus Jakarta adalah salah satu huruf paling sering dipakai generator UI, jadi
+   namanya sendiri sudah menjadi sinyal "template" — berapa pun porsinya.
+   Instrument Sans satu superfamili dengan serifnya, punya tabular figures
+   ("1111" dan "8888" sama lebar), dan metriknya hampir identik (teks 13 px:
+   212 px vs 213 px), sehingga layout tidak bergeser.
 
-Porsinya sekitar 99 % sans / 1 % serif — cukup untuk memberi kontras editorial tanpa
-mengacak hierarki.
+Sekarang halaman memakai dua keluarga: sans untuk UI/angka, serif untuk judul.
+
+### Teks di atas warna merek
+
+Monogram bank/e-wallet memakai warna institusi (mis. DANA `#118eea`, ShopeePay
+`#ee4d2d`). Putih di atas warna-warna itu hanya 3,5:1. `src/lib/color.ts` menghitung
+kontras lalu memilih putih atau hijau-gelap `#0b1a10` — mana yang lebih tinggi.
+Hasil terukur: 4,6–6,5:1 untuk lima akun contoh.
 
 ### Kartu di dalam kartu
 

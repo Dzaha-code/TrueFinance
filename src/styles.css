@@ -1,12 +1,13 @@
 /* ==========================================================================
    TrueFinace — design system
-   Instrument Serif (display) + Plus Jakarta Sans (UI), dimuat lokal.
+   Instrument Serif (judul) + Instrument Sans (UI), dimuat lokal.
+   Satu superfamili: serif dan sans-nya dirancang untuk hidup berdampingan.
    ========================================================================== */
 
 @font-face {
-  font-family: 'Plus Jakarta Sans';
-  src: url('/fonts/plus-jakarta-sans.woff2') format('woff2');
-  font-weight: 400 800;
+  font-family: 'Instrument Sans';
+  src: url('/fonts/instrument-sans.woff2') format('woff2');
+  font-weight: 400 700;
   font-display: swap;
 }
 
@@ -44,7 +45,7 @@
   --r-sm: 12px;
   --r: 16px;
   --r-lg: 22px;
-  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --side: 244px;
@@ -355,12 +356,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .acct-meta { font-size: .8125rem; color: var(--muted); }
 .acct-balance { font-family: var(--display); font-size: 1.9rem; color: var(--ink); letter-spacing: -.02em; line-height: 1.1; }
 
-.inst-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; max-height: 260px; overflow: auto; padding-right: 2px; }
+/* tanpa kotak gulir sendiri: 26 institusi lebih baik memanjang daripada
+   memotong baris terakhir di tengah nama */
+.inst-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; padding-right: 2px; }
 .inst-chip {
   display: grid; gap: 6px; justify-items: center;
   padding: 10px 6px; border-radius: 12px;
   border: 1px solid var(--line); background: var(--surface);
-  cursor: pointer; font-size: .75rem; font-weight: 600; color: var(--ink-2);
+  cursor: pointer; font-size: .75rem; font-weight: 600; color: var(--ink-2); line-height: 1.25; overflow-wrap: anywhere;
   transition: border-color .16s var(--ease), background .16s var(--ease), transform .16s var(--ease);
 }
 .inst-chip:hover { border-color: var(--line-strong); transform: translateY(-1px); }
@@ -368,7 +371,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .inst-chip .mark {
   width: 34px; height: 34px; border-radius: 10px;
   display: grid; place-items: center;
-  font-size: .75rem; font-weight: 800; letter-spacing: .02em; color: #fff;
+  /* inisial 4-5 huruf (PRMT, LINKA, ASTRA) tidak boleh pecah jadi dua baris */
+  font-size: .6875rem; font-weight: 800; letter-spacing: 0; color: #fff;
+  white-space: nowrap;
 }
 
 /* aset */
@@ -674,7 +679,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-size: .75rem; letter-spacing: .08em; text-transform: uppercase;
   font-weight: 700; color: var(--muted);
 }
-.tour-card h3 { font-size: 1.05rem; }
+.tour-card h2 { font-family: var(--display); font-weight: 400; font-size: 1.4rem; letter-spacing: -.005em; }
 .tour-card p { font-size: .86rem; color: var(--ink-2); line-height: 1.6; }
 .tour-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; flex-wrap: wrap; }
 
@@ -721,7 +726,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   --radius-pill: 999px;
   --shadow-card: 0 1px 2px rgba(18, 23, 18, .04), 0 8px 24px rgba(18, 23, 18, .04);
   --shadow-float: 0 16px 48px rgba(18, 23, 18, .16);
-  --font-sans: 'Plus Jakarta Sans', 'Plus Jakarta Sans Variable', Inter, system-ui, sans-serif;
+  --font-sans: 'Instrument Sans', 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* alias nama lama agar komponen yang sudah ada tetap jalan */
   --bg: var(--canvas);
@@ -1344,7 +1349,14 @@ button, a, input, select, textarea, label, .chip, .navlink, .bnav button { touch
 .facet > button:hover { color: var(--text); }
 .facet > button[aria-pressed='true'] { background: var(--ink); color: var(--on-ink); }
 
-.news-filters { margin-top: 10px; }
+/* 13 sumber tidak muat dalam satu baris: geser mendatar, jangan menumpuk 3 baris */
+.news-filters {
+  margin-top: 10px;
+  flex-wrap: nowrap; overflow-x: auto; gap: 8px;
+  margin-inline: -4px; padding: 2px 4px 4px;
+  scrollbar-width: thin;
+}
+.news-filters .chip { flex: none; }
 
 .news-gap { display: grid; gap: 10px; padding: 22px 0 8px; max-width: 40em; }
 .news-gap p { margin: 0; }
@@ -1376,11 +1388,7 @@ p code, li code {
 @media (max-width: 700px) {
   /* saringan cakupan & bahasa tetap terlihat semua; hanya chip sumber yang digeser */
   .news-facets { flex-wrap: wrap; gap: 6px; margin-inline: 0; }
-  .news-filters {
-    flex-wrap: nowrap; overflow-x: auto; gap: 6px;
-    margin-inline: -4px; padding: 2px 4px 4px;
-    scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  }
+  .news-filters { gap: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .news-filters::-webkit-scrollbar { display: none; }
   .facet, .news-filters .chip { flex: none; }
   .news-card .card-head { flex-wrap: wrap; row-gap: 4px; }

@@ -50,13 +50,16 @@ export function decodeEntities(text: string): string {
 }
 
 export function stripHtml(text: string): string {
-  return decodeEntities(
-    String(text)
-      .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-      .replace(/<[^>]+>/g, ' ')
-  )
+  // Entitas di-decode LEBIH DULU: beberapa umpan (mis. The Guardian) mengirim HTML
+  // yang di-escape, sehingga <p>…</p> baru muncul setelah &lt;p&gt; di-decode.
+  // Kalau urutannya dibalik, tag mentah itu lolos ke ringkasan berita.
+  const decoded = decodeEntities(
+    decodeEntities(String(text).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1'))
+  );
+  return decoded
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }

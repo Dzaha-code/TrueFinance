@@ -4,6 +4,7 @@ import { INSTITUTIONS, institutionById, BANK_LIST, EWALLET_LIST } from '../data/
 import { EmptyState, Icon, Money, Sheet, useToast } from '../components/ui.tsx';
 import { balances } from '../domain/balances.ts';
 import { formatTyping, parseAmount } from '../lib/money.ts';
+import { inkOn } from '../lib/color.ts';
 import type { Account, AccountType } from '../domain/types.ts';
 
 const TYPE_LABEL: Record<AccountType, string> = {
@@ -126,7 +127,7 @@ export function Akun() {
                 <div className="acct-top">
                   <span
                     className="acct-icon"
-                    style={{ background: inst?.color ?? a.color }}
+                    style={{ background: inst?.color ?? a.color, color: inkOn(inst?.color ?? a.color) }}
                     aria-hidden="true"
                   >
                     {inst ? inst.short : a.name.slice(0, 2).toUpperCase()}
@@ -192,7 +193,7 @@ export function Akun() {
                   aria-pressed={draft.institution === inst.id}
                   onClick={() => pickInstitution(inst.id)}
                 >
-                  <span className="mark" style={{ background: inst.color }}>{inst.short}</span>
+                  <span className="mark" style={{ background: inst.color, color: inkOn(inst.color) }}>{inst.short}</span>
                   {inst.name}
                 </button>
               ))}
