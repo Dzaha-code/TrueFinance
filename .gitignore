@@ -33,5 +33,10 @@ server/data/
 # skema yang dibuat ulang oleh Tauri saat build
 src-tauri/gen/schemas/
 
+# resource desktop yang ikut tersalin ke proyek Android (tidak dipakai di HP)
+src-tauri/gen/android/app/src/main/assets/server/
+src-tauri/gen/android/app/src/main/assets/src/
+src-tauri/gen/android/app/src/main/assets/dist/
+
 # catatan kerja & handoff (lokal, tidak pernah masuk repo)
 notes/

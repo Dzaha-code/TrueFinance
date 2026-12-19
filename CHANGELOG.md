@@ -85,8 +85,8 @@ Sistem cadangan dibuat tahan banting: ber-checksum, tervalidasi, dan punya titik
   (ikut membawa `server/`, `src/`, `dist/` untuk hub).
 - **Windows ARM64**: `aarch64-pc-windows-msvc` — exe **5,20 MB**, installer NSIS
   `TrueFinace_0.9.0_arm64-setup.exe` **1,78 MiB**; kompilasi 3m 19s.
-- **Android**: APK release **6,94 MB** bertanda tangan V2 (RSA 4096, sertifikat
-  `CN=TrueFinace`), AAB Play Store **4,62 MB**; APK debug untuk diagnosis (ukurannya
+- **Android**: APK release **6,60 MB** bertanda tangan V2 (RSA 4096, sertifikat
+  `CN=TrueFinace`), AAB Play Store **4,27 MB**; APK debug untuk diagnosis (ukurannya
   tidak stabil, pernah 118 MB dan 229 MB karena simbol). `versionName=0.9.0`,
   `versionCode=9000`.
 - Crate Rust dipecah menjadi `lib.rs` + `main.rs` (`crate-type = ["staticlib",

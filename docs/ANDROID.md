@@ -65,7 +65,7 @@ Hasil:
 - `src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk`
   — 118,3 MB (debug menyertakan simbol; `.so` 111 MB)
 - `src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk`
-  — **6,59 MB**, tertanda tangan V2 (RSA 4096), sertifikat `CN=TrueFinace`
+  — **6,60 MB**, tertanda tangan V2 (RSA 4096), sertifikat `CN=TrueFinace`
   (SHA-256 `a10a612cd2fac14aa09318234070f0f06e14c1e2afa6a294e7cdfd906b936e27`)
 - AAB untuk Play Store ada di `.../outputs/bundle/`
 
@@ -108,5 +108,8 @@ menutup sheet lebih dulu, baru memundurkan halaman.
 - Tombol **Nyalakan hub** hanya bekerja di aplikasi desktop. Di Android, hub tetap harus
   berjalan di komputer (HP tidak bisa menjadi hub); tombolnya berubah menjadi
   "Salin perintah hub".
+- Resource hub (`server/`, `src/`, `dist/`) hanya dipaketkan untuk Windows lewat
+  `src-tauri/tauri.windows.conf.json`. Sebelumnya resource itu ikut masuk ke APK
+  (menambah ~350 kB berisi kode sumber) karena ada di `tauri.conf.json` global.
 - Build Android memerlukan jaringan saat pertama kali (Gradle + AGP + crate) karena
   Gradle mengunduh dependensi.
