@@ -1307,3 +1307,10 @@ button, a, input, select, textarea, label, .chip, .navlink, .bnav button { touch
 
 /* panel & overlay tidak boleh "merembet" men-scroll halaman di belakangnya */
 .sheet, .overlay { overscroll-behavior: contain; }
+
+/* tanpa WebGL (prefers-reduced-motion): latar statis yang setara secara visual */
+.welcome[data-still='true'] .welcome-bg {
+  background:
+    radial-gradient(120% 90% at 50% 115%, rgba(92, 199, 154, .55) 0%, rgba(31, 122, 88, .28) 38%, transparent 72%),
+    radial-gradient(80% 60% at 50% 0%, #103a2c 0%, #04140e 70%);
+}

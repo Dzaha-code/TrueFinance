@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useApp } from '../data/store.tsx';
 import { DEFAULT_CATEGORIES } from '../data/defaults.ts';
 import { BANK_LIST, EWALLET_LIST, institutionById, type Institution } from '../data/institutions.ts';
@@ -6,7 +6,9 @@ import { formatTyping, parseAmount } from '../lib/money.ts';
 import { hashPin, randomBytes } from '../lib/crypto.ts';
 import { uid } from '../lib/ids.ts';
 import { Icon, Logo } from '../components/ui.tsx';
-import { Welcome } from './Welcome.tsx';
+// dimuat terpisah: layar sambutan membawa WebGL (GradientASCII + ASCIIText),
+// jadi pengguna yang sudah onboarding tidak perlu mengunduhnya sama sekali
+const Welcome = lazy(() => import('./Welcome.tsx').then((m) => ({ default: m.Welcome })));
 import type { AccountType, Bucket } from '../domain/types.ts';
 
 const STEPS = 4;
@@ -134,7 +136,11 @@ export function Onboarding() {
   const filled = accounts.filter((a) => a.name.trim()).length;
 
   if (step === 0) {
-    return <Welcome onStart={() => setStep(1)} onDemo={() => actions.loadDemo()} />;
+    return (
+      <Suspense fallback={<div className="welcome" data-stage="dark" />}>
+        <Welcome onStart={() => setStep(1)} onDemo={() => actions.loadDemo()} />
+      </Suspense>
+    );
   }
 
   return (

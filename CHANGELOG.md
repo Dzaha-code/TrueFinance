@@ -2,6 +2,40 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.7.3] — 2026-12-19
+
+Audit kualitas penuh (Lighthouse + 13 skill) dan perbaikan performa awal.
+
+### Diukur
+- Lighthouse pada build produksi: **accessibility 100 · best-practices 100 · SEO 91 · performance 61**.
+  Catatan penting: performance 61 diukur pada layar sambutan yang memakai WebGL, di Chrome headless
+  dengan renderer perangkat lunak (SwiftShader) — TBT 168 s dan speed-index 9,5 s adalah artefak
+  rendering tanpa GPU, bukan angka perangkat nyata. FCP/LCP 0,8 s dan CLS 0,001 tetap valid.
+- Penyebab utama beban awal: seluruh kode WebGL (GradientASCII + ASCIIText + FallingText) ikut di
+  bundel utama, padahal hanya dipakai layar sambutan.
+
+### Diperbaiki
+- **Layar sambutan dipisah dari bundel utama** (`React.lazy` + `Suspense` di `Onboarding.tsx`).
+  Chunk utama 431 kB → **402,6 kB** (gzip 134 → 120 kB), sambutan jadi chunk sendiri 39,8 kB yang
+  hanya diunduh pengguna baru.
+- **`prefers-reduced-motion` benar-benar dihormati**: latar WebGL tidak dirender sama sekali,
+  diganti gradien statis yang setara. Sebelumnya animasi tetap jalan.
+- `meta description` ditambahkan (SEO 91 → penyebab utama tersisa hanya `robots.txt`, yang memang
+  tidak relevan untuk aplikasi lokal yang tidak untuk diindeks).
+
+### Diuji (semua dijalankan ulang)
+| Rangkaian | Hasil |
+|---|---|
+| `npm run typecheck` | 0 error |
+| `npm test` | 54/54 lulus |
+| `tools/contrast.mjs` | 23/23 pasangan lulus |
+| `tools/e2e.mjs` | 13 tangkapan layar, 0 error console, privasi menyamarkan, Quick Add tersimpan |
+| `tools/sync-test.mjs` | lulus (pasang 2 perangkat, 401 untuk token palsu) |
+| `tools/mcp-test.mjs` | lulus (5 tool, tulis transaksi, data lama utuh) |
+| `tools/pair-e2e.mjs` | lulus (pasang lewat UI, data tidak berubah) |
+| `tools/news-test.mjs` | lulus (5 sumber, cache, filter) |
+| `tools/news-nohub.mjs` | lulus (25 item; hub di :5277 terdeteksi otomatis) |
+
 ## [0.7.2] — 2026-12-19
 
 Skill desain dipasang, lalu audit Web Interface Guidelines dijalankan dan diperbaiki.

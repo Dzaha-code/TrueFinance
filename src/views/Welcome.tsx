@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import GradientASCII from '../components/reactbits/GradientASCII.tsx';
 import ASCIIText from '../components/reactbits/ASCIIText.tsx';
 import FallingText from '../components/reactbits/FallingText.tsx';
@@ -7,10 +8,27 @@ import FallingText from '../components/reactbits/FallingText.tsx';
  * nama aplikasi dalam ASCII (ASCIIText), dan tagline yang jatuh (FallingText).
  * Panggung sengaja selalu gelap supaya kontras judul konsisten di tema apa pun.
  */
+/** Hormati preferensi sistem: tanpa gerak = tanpa WebGL sama sekali. */
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setReduced(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return reduced;
+}
+
 export function Welcome({ onStart, onDemo }: { onStart: () => void; onDemo: () => void }) {
+  const reduced = useReducedMotion();
+
   return (
-    <div className="welcome" data-stage="dark">
+    <div className="welcome" data-stage="dark" data-still={reduced ? 'true' : undefined}>
       <div className="welcome-bg" aria-hidden="true">
+        {!reduced && (
         <GradientASCII
           colors={['#04140e', '#0a3d2c', '#1f7a58', '#5cc79a', '#9ce6c4']}
           shape="horizon"
@@ -29,6 +47,7 @@ export function Welcome({ onStart, onDemo }: { onStart: () => void; onDemo: () =
           clickEffect="wave"
           lightMode={false}
         />
+        )}
       </div>
       <div className="welcome-scrim" aria-hidden="true" />
 
