@@ -8,8 +8,8 @@
 | Transfer: saldo asal berkurang `amount + fee`, tujuan bertambah `amount` | `balances.ts` `deltaFor` | |
 | Biaya admin transfer dihitung sebagai **pengeluaran** | `balances.ts` `monthTotals` | ADR-007 |
 | Hapus transaksi = soft delete (`deletedAt`), bisa diurungkan | `store.tsx`, `App.tsx` (`Ctrl+Z`) | supaya ikut tersinkron |
-| Budget: <80% `aman`, ≥80% `hampir`, >100% `lewat` | `budgets.ts` | `rollover` menambah sisa bulan lalu |
-| Target dianggap tercapai bila kontribusi ≥ `targetAmount` | `Rencana.tsx`, `Goals` | kontribusi boleh negatif |
+| Budget: `pct ≥ 100` → `lewat`, `pct ≥ 80` → `hampir`, sisanya `aman` | `budgets.ts` | `rollover` menambah sisa bulan lalu |
+| Target dianggap tercapai bila total kontribusi ≥ `targetAmount` | `store.tsx` (`achievedAt`) | kontribusi boleh negatif |
 | Kunci aplikasi hanya aktif bila `lockEnabled && pinHash` | `store.tsx`, `App.tsx` | 6 digit, jeda 30 dtk setelah 5 salah |
 | Pulihkan cadangan mempertahankan setelan perangkat | `Pengaturan.tsx` `keepDeviceSettings` | tema, privasi, PIN, bahasa tidak ikut berkas |
 | Pemulihan selalu mengambil snapshot dulu | `store.tsx` `replaceDb` | alasan `sebelum-pulihkan` |

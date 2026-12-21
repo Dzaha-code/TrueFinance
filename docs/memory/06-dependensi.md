@@ -110,8 +110,9 @@ Perkakas yang didaftarkan:
 | `add_transaction` | menambah transaksi |
 | `list_budgets` | budget & pemakaian |
 
-Karena ia menulis ke berkas yang sama dengan hub, jangan menjalankan MCP dan hub
-sekaligus untuk menulis data yang sama tanpa sadar (hub memakai `.lock`).
+Ia menulis ke berkas yang sama dengan hub dan memakai `withLock` dari
+`server/store.mjs` yang sama, sehingga penulisan dari hub dan MCP berurutan (dikunci
+direktori `.lock`), bukan saling timpa.
 
 ## Database
 
@@ -121,7 +122,8 @@ Tidak ada server database. "Database" aplikasi adalah:
 - `server/data/db.json` di komputer hub — salinan gabungan untuk sinkronisasi;
 - berkas `.json` ekspor/cadangan milik pengguna.
 
-`db/schema.sql` (bila ada di riwayat) bukan bagian dari jalur runtime saat ini.
+`db/schema.sql` (160 baris) ada di repositori sebagai rencana untuk SQLite, tetapi
+**tidak dirujuk kode mana pun** saat ini — bukan bagian dari jalur runtime.
 
 ## Environment variable
 

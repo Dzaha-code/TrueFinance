@@ -79,7 +79,7 @@ Resep lengkap + catatan ukuran ada di [../ANDROID.md](../ANDROID.md).
 
 ```powershell
 npm run hub                 # port 5277, menyajikan dist/ + API
-npm run hub -- --port 6000  # port lain
+$env:PORT = 6000; npm run hub   # port lain (hub membaca env PORT, bukan argumen --port)
 ```
 
 Saat dijalankan, terminal menampilkan alamat LAN dan kode pasangkan (kalau ada

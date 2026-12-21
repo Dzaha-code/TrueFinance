@@ -55,9 +55,11 @@ Bukti: tidak ada kode untuk hal-hal berikut di repositori.
 - **Auto-update.** Tidak ada `tauri-plugin-updater` di `Cargo.toml` maupun `package.json`.
 - **Analitik/telemetri.** Satu-satunya kemunculan kata "telemetri" adalah teks UI di
   `src/views/Pengaturan.tsx`.
-- **UI dua bahasa.** `settings.lang` ada dan tersinkron, tetapi antarmuka ditulis
-  Bahasa Indonesia; `lang` hanya memengaruhi preferensi bahasa berita dan teks
-  keadaan kosong di `Berita.tsx`.
+- **UI dua bahasa.** `settings.lang` ada di data (ikut tersinkron dan dipertahankan
+  saat pulihkan), tetapi **tidak dibaca oleh tampilan mana pun**: Pengaturan hanya
+  menampilkan chip statis "Bahasa Indonesia" (`src/views/Pengaturan.tsx:216`) dan
+  tidak ada sakelar bahasa. Filter bahasa di Berita adalah state lokal tersendiri,
+  bukan `settings.lang`.
 - **Sinkronisasi lewat internet.** Hub hanya untuk LAN; tidak ada TLS di hub.
 
 ## Batasan yang perlu diketahui sejak awal

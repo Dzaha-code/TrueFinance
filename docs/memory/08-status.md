@@ -64,7 +64,7 @@
 | Kuota `localStorage` penuh (±5 MB) | transaksi terbaru gagal tersimpan | eviksi snapshot tertua, banner peringatan, ekspor |
 | Hub di Wi‑Fi publik | orang lain bisa membaca `/api/state` bila punya token; `/api/news` & `/health` terbuka tanpa token | token Bearer + hash; `pair/start` hanya localhost; tidak ada TLS |
 | Jam perangkat salah | urutan merge keliru | belum ada mitigasi |
-| Dua penulis ke `server/data` (hub + MCP) | berkas saling timpa | `withLock` di hub; MCP belum memakai kunci yang sama |
+| Dua penulis ke `server/data` (hub + MCP) | berkas saling timpa | keduanya memakai `withLock` (direktori `.lock`) dari `server/store.mjs`, jadi penulisan berurutan |
 
 ## Roadmap (urut prioritas yang masuk akal dari kode saat ini)
 
