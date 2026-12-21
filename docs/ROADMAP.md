@@ -1,5 +1,9 @@
 # Roadmap
 
+> **Catatan (20 Des 2026):** tabel status di bawah lebih tua dari kenyataan. Shell
+> Tauri 2 sudah ada, M8 sudah dikerjakan, dan build desktop + Android sudah berjalan
+> (versi 0.9.0). Status terkini ada di [memory/08-status.md](memory/08-status.md).
+
 | Fase | Isi | Status | Gerbang |
 |---|---|---|---|
 | **M0** | PRD, roadmap, backlog, asumsi, ADR | ✅ selesai | Dokumen ada, asumsi tercatat |

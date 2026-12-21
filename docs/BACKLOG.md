@@ -1,5 +1,9 @@
 # Backlog
 
+> **Catatan (20 Des 2026):** beberapa status ⛔ di bawah sudah tidak benar — T-02
+> (shell Tauri 2) dan packaging Android sudah selesai, begitu juga build desktop.
+> Status terkini: [memory/08-status.md](memory/08-status.md).
+
 Status: `✅ selesai` · `🟡 sebagian` · `⛔ belum`
 
 ## Epik A — Mencatat (inti)

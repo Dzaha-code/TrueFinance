@@ -15,6 +15,7 @@ menunjukkan arah lewat catatan yang menjelaskan alasannya.
 ## Daftar isi
 
 - [Status](#status)
+- [Dokumentasi untuk agen](#dokumentasi-untuk-agen)
 - [Cara menjalankan](#cara-menjalankan)
 - [Fitur](#fitur)
 - [Sinkronisasi antarperangkat](#sinkronisasi-antarperangkat-opsional)
@@ -33,12 +34,24 @@ menunjukkan arah lewat catatan yang menjelaskan alasannya.
 | Tahap | M0–M6 selesai · M7 (SQLite) sebagian · M8 (UX/desain) sebagian besar · **M9 (packaging) jalan** |
 | Tes | **68 lulus**, 0 gagal (`npm test`) |
 | Build | Vite ± 1,2 detik · JS 420 kB (126 kB gzip) + layar sambutan 40 kB (15 kB gzip) · CSS 44,5 kB (9,9 kB gzip) |
-| Artefak | `truefinace.exe` **5,82 MB** · installer NSIS **1,62 MiB** · APK Android **6,51 MB** bertanda tangan V2 · AAB untuk Play Store |
-| Verifikasi | 23 tangkapan layar di [`docs/screenshots`](docs/screenshots), 0 error console, 0 overflow di 390 px, 0 temuan audit slop |
+| Artefak | Windows x64: exe **5,93 MB** + installer NSIS **1,93 MiB** · Windows ARM64: exe **5,20 MB** + installer **1,78 MiB** · Android: APK **6,60 MB** (V2) + AAB **4,27 MB** |
+| Verifikasi | 25 tangkapan layar di [`docs/screenshots`](docs/screenshots), 0 error console, 0 overflow di 390 px, 0 temuan audit slop |
 | Belum dijalankan | Uji di perangkat Android fisik, audit screen reader dengan alat nyata |
 
 Riwayat perubahan ada di [CHANGELOG.md](CHANGELOG.md) dan [docs/BACKUP.md](docs/BACKUP.md). Catatan kerja harian dan daftar tugas
 manusia disimpan di `notes/` — folder itu sengaja tidak ikut repo.
+
+## Dokumentasi untuk agen
+
+Kalau kamu agen AI atau pengembang baru yang tidak punya konteks: mulai dari
+[`docs/memory/README.md`](docs/memory/README.md). Isinya indeks sembilan dokumen
+yang menjelaskan tujuan, arsitektur, data, alur, cara build, dependensi, keputusan,
+status, dan troubleshooting — semuanya diverifikasi terhadap kode, bukan asumsi.
+
+Ringkasan singkat: React 19 + TypeScript + Vite di dalam Tauri 2, data di
+`localStorage` (JSON terversi), uji dengan `npm test` (68 kasus), sinkronisasi lewat
+hub LAN Node (`server/hub.mjs`), build dengan `npx tauri build` dan
+`npx tauri android build`.
 
 ## Cara menjalankan
 
