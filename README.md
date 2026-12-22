@@ -221,3 +221,5 @@ Rincian per milestone: [docs/ROADMAP.md](docs/ROADMAP.md) · daftar tugas:
 
 Belum ditetapkan. Anggap **all rights reserved** sampai pemilik memilih lisensi
 (MIT/Apache-2.0/GPL) — lihat catatan di [docs/BRANCHES.md](docs/BRANCHES.md).
+#   T r u e F i n a n c e  
+ 
