@@ -26,8 +26,8 @@ Jalankan dari **direktori proyek** ini, atau pakai path absolut, misalnya:
 node --experimental-strip-types <folder-proyek>\tools\mcp-server.mjs
 ```
 
-Butuh Node 22 (memakai `--experimental-strip-types` untuk mengimpor logika domain
-yang sama dengan aplikasi).
+Butuh Node.js ≥ 22.6 (memakai `--experimental-strip-types` untuk mengimpor logika domain
+yang sama dengan aplikasi). Keamanan & batasan model kepercayaan: lihat [SECURITY.md](../SECURITY.md).
 
 ## Tool yang tersedia
 

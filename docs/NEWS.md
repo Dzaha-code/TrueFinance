@@ -1,7 +1,7 @@
 # Berita ekonomi (RSS lewat hub)
 
 Halaman **Berita** menampilkan berita ekonomi & keuangan terkini supaya kamu tahu
-konteks pasar tanpa keluar dari aplikasi.
+konteks pasar tanpa keluar dari aplikasi. Status: aktif sejak 0.7.x; 12 sumber RSS.
 
 ## Kenapa lewat RSS, bukan API berbayar
 
@@ -93,15 +93,15 @@ alamat hub diambil dari situ.
 - Belum ada pengelompokan topik, pencarian, atau penanda "sudah dibaca".
 - Belum ada indikator makro (BI rate, inflasi, kurs) — itu butuh sumber data lain;
   RSS berita tidak memberikannya secara terstruktur.
-- **CSP Tauri:** `src-tauri/tauri.conf.json` masih `connect-src 'self' ipc: …`.
-  Saat packaging, tambahkan alamat hub (mis. `http://192.168.1.10:5277`) ke
-  `connect-src`, kalau tidak, aplikasi desktop terpaket tidak bisa memanggil hub.
-  Build web yang sedang direview tidak terpengaruh CSP.
+- **CSP Tauri:** `src-tauri/tauri.conf.json` memakai
+  `connect-src 'self' ipc: http://ipc.localhost http: https:` sehingga aplikasi desktop
+  terpaket bisa memanggil hub LAN dan mengambil RSS berita. Bila ingin lebih ketat,
+  batasi daftar itu ke alamat hub tertentu.
 
 ## Uji
 
 ```bash
-node --experimental-strip-types tools/news-test.mjs   # endpoint + cache + filter
-node --experimental-strip-types tools/news-e2e.mjs    # halaman di browser 1440 & 390
-node tools/news-facets.mjs                            # saringan cakupan/bahasa + urutan heading
+npm run test:news                                # endpoint + cache + filter
+node --experimental-strip-types tools/news-e2e.mjs   # halaman di browser 1440 & 390
+node tools/news-facets.mjs                           # saringan cakupan/bahasa + urutan heading
 ```

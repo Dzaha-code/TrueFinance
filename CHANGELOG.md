@@ -2,6 +2,25 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [Unreleased]
+
+### Diubah
+- **Versi hub & MCP disamakan:** konstanta `VERSION` di `server/hub.mjs` dan
+  `tools/mcp-server.mjs` dinaikkan ke `0.9.0` agar sama dengan `package.json`
+  (sebelumnya masih `0.6.0`).
+- **Struktur repo & dokumentasi dirapikan:** `.gitattributes` menormalkan semua berkas
+  teks ke LF dan menandai biner; `.editorconfig`; indeks dokumen
+  [docs/README.md](docs/README.md); [CONTRIBUTING.md](CONTRIBUTING.md),
+  [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), template
+  issue/PR, dan Dependabot; CI menambahkan `smoke`, `permissions`, `concurrency`, dan
+  ringkasan ukuran build; metadata `package.json` (repository, bugs, engines).
+- **Dokumen status diselaraskan ke rilis 0.9.0:** `README.md`, `docs/ROADMAP.md`,
+  `docs/BACKLOG.md`, `docs/BRANCHES.md`, `docs/MAINTENANCE.md`, `docs/SYNC.md`,
+  `docs/ARCHITECTURE.md`, `docs/NEWS.md`, `docs/UX-REVIEW.md`, dan `docs/memory/*`
+  tidak lagi menyebut CI belum ada, tes masih 54, atau shell Tauri belum dibuat.
+- **Lisensi:** ditambahkan [LICENSE](LICENSE) proprietary (*all rights reserved*) sesuai
+  pernyataan yang sudah ada di README — belum lisensi open source.
+
 ## [0.9.0] — 2026-12-19
 
 Sistem cadangan dibuat tahan banting: ber-checksum, tervalidasi, dan punya titik pulih lokal.

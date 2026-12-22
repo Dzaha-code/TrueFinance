@@ -1,0 +1,76 @@
+name: Laporan bug
+description: Laporkan perilaku yang salah, crash, atau tampilan yang rusak.
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih sudah melapor. **Jangan sertakan data keuangan pribadi**, token hub,
+        berkas cadangan asli, atau keystore. Untuk kerentanan keamanan, ikuti `SECURITY.md`
+        dan jangan buka issue publik.
+  - type: input
+    id: versi
+    attributes:
+      label: Versi aplikasi
+      description: Lihat di Pengaturan → Tentang, atau `package.json`.
+      placeholder: "0.9.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows (exe)
+        - Windows (installer NSIS)
+        - Android (APK)
+        - Browser (npm run dev / preview)
+        - Lainnya
+    validations:
+      required: true
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Langkah reproduksi
+      description: Mulai dari keadaan aplikasi (mis. data contoh atau data baru).
+      placeholder: |
+        1. Buka halaman ...
+        2. Tekan ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: hasil
+    attributes:
+      label: Hasil yang terjadi
+      placeholder: Sertakan pesan error di konsol atau tangkapan layar bila ada.
+    validations:
+      required: true
+  - type: textarea
+    id: harapan
+    attributes:
+      label: Hasil yang diharapkan
+    validations:
+      required: true
+  - type: dropdown
+    id: tema
+    attributes:
+      label: Tema
+      options:
+        - Terang
+        - Gelap
+        - Ikuti sistem
+        - Tidak relevan
+    validations:
+      required: false
+  - type: checkboxes
+    id: konfirmasi
+    attributes:
+      label: Konfirmasi
+      options:
+        - label: Saya tidak menyertakan data pribadi, token, atau rahasia lain di laporan ini.
+          required: true
+        - label: Saya sudah mencari issue yang sama sebelum membuat laporan baru.
+          required: true

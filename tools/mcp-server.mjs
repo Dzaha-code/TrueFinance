@@ -19,7 +19,8 @@ import { active, balances, totalBalance } from '../src/domain/balances.ts';
 import { scanTransactions } from '../src/domain/scan.ts';
 import { buildInsights } from '../src/domain/insights.ts';
 
-const VERSION = '0.6.0';
+// Samakan dengan versi di package.json saat rilis (lihat docs/MAINTENANCE.md).
+const VERSION = '0.9.0';
 const PROTOCOL = '2024-11-05';
 
 const log = (...args) => console.error('[truefinace-mcp]', ...args);

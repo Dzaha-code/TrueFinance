@@ -4,9 +4,30 @@
   "version": "0.9.0",
   "type": "module",
   "description": "TrueFinace — aplikasi keuangan pribadi local-first (Tauri 2 + React + TypeScript)",
+  "license": "UNLICENSED",
+  "author": "Dzakwan Hafizh (https://github.com/Dzaha-code)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Dzaha-code/TrueFinance.git"
+  },
+  "homepage": "https://github.com/Dzaha-code/TrueFinance#readme",
+  "bugs": {
+    "url": "https://github.com/Dzaha-code/TrueFinance/issues"
+  },
+  "engines": {
+    "node": ">=22.6"
+  },
+  "keywords": [
+    "keuangan-pribadi",
+    "personal-finance",
+    "local-first",
+    "tauri",
+    "react",
+    "typescript",
+    "indonesia"
+  ],
   "scripts": {
     "dev": "vite --port 5273",
-    "tauri": "tauri",
     "dev:demo": "vite --port 5273 --open",
     "build": "tsc --noEmit && vite build",
     "preview:web": "vite preview --port 5274",
@@ -14,20 +35,22 @@
     "test": "node --experimental-strip-types tests/run.ts",
     "smoke": "node --experimental-strip-types tools/smoke.ts",
     "perf": "node --experimental-strip-types tools/perf.ts",
-    "app:check": "cd src-tauri && cargo check",
-    "app:build": "npm run build && cd src-tauri && cargo build --release",
-    "hub": "node --experimental-strip-types server/hub.mjs",
-    "mcp": "node --experimental-strip-types tools/mcp-server.mjs",
     "test:sync": "node --experimental-strip-types tools/sync-test.mjs",
     "test:mcp": "node --experimental-strip-types tools/mcp-test.mjs",
     "test:pair": "node --experimental-strip-types tools/pair-e2e.mjs",
     "test:news": "node --experimental-strip-types tools/news-test.mjs",
+    "test:backup": "node --experimental-strip-types tools/backup-e2e.mjs",
     "test:back": "node tools/back-button-check.mjs",
     "test:ui": "node tools/ui-fixes-check.mjs",
     "test:shell": "node tools/mobile-shell-check.mjs",
     "test:hub": "node --experimental-strip-types tools/desktop-hub-check.mjs",
+    "hub": "node --experimental-strip-types server/hub.mjs",
+    "mcp": "node --experimental-strip-types tools/mcp-server.mjs",
     "mcp:demo": "node --experimental-strip-types tools/mcp-demo.mjs",
-    "demo:page": "node --experimental-strip-types tools/make-demo-page.ts"
+    "demo:page": "node --experimental-strip-types tools/make-demo-page.ts",
+    "app:check": "cd src-tauri && cargo check",
+    "app:build": "npm run build && cd src-tauri && cargo build --release",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",

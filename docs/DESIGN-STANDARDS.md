@@ -1,4 +1,7 @@
-# Standar desain TrueFinace
+# Standar Desain TrueFinace
+
+> Status: aktif — berlaku untuk seluruh UI di `src/`. Token berada di `:root` dan
+> `[data-theme='dark']` pada `src/styles.css`.
 
 Dokumen ini menyimpulkan aturan **layout, ukuran huruf, jarak, warna, dan gerak** yang dipakai
 repo ini, dengan rujukan ke pola library yang jadi acuan pemilik: shadcn/ui, React Bits,

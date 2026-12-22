@@ -82,8 +82,8 @@ npm run hub                 # port 5277, menyajikan dist/ + API
 $env:PORT = 6000; npm run hub   # port lain (hub membaca env PORT, bukan argumen --port)
 ```
 
-Saat dijalankan, terminal menampilkan alamat LAN dan kode pasangkan (kalau ada
-perangkat lokal yang meminta). Data tersimpan di `server/data/` (gitignored).
+Saat dijalankan, terminal menampilkan alamat LAN dan kode pasangkan pertama (bila
+belum ada perangkat terdaftar). Data tersimpan di `server/data/` (gitignored).
 
 Di aplikasi desktop, hub bisa dinyalakan tanpa terminal: **Pengaturan → Sinkronisasi →
 Nyalakan hub** (perintah Rust `hub_start`).
@@ -101,7 +101,9 @@ Tidak ada `.env` yang diwajibkan; `.env*` di-ignore git.
 
 ## Skrip verifikasi di `tools/`
 
-Semuanya dijalankan manual (tidak ada CI). Yang paling sering dipakai:
+CI (`.github/workflows/ci.yml`) menjalankan `typecheck`, `test`, `smoke`, dan `build` pada
+setiap push/PR ke `main`. Skrip di `tools/` yang membutuhkan Chrome atau aplikasi berjalan
+dijalankan manual. Yang paling sering dipakai:
 
 | Skrip | Fungsi |
 | --- | --- |
@@ -129,13 +131,14 @@ Banyak skrip memerlukan Chrome di
 ```powershell
 npm run typecheck
 npm test
+npm run smoke
 npm run build
 node tools/slop-check.mjs        # butuh server yang menyajikan dist/
 ```
 
-Untuk perubahan sinkronisasi: `node tools/sync-test.mjs` dan
-`node tools/pair-e2e.mjs`. Untuk perubahan Android: `node tools/mobile-shell-check.mjs`
-dan `node tools/back-button-check.mjs`.
+Untuk perubahan sinkronisasi: `npm run test:sync` dan `npm run test:pair`. Untuk
+perubahan cadangan: `npm run test:backup`. Untuk perubahan Android:
+`node tools/mobile-shell-check.mjs` dan `node tools/back-button-check.mjs`.
 
 ## Catatan lingkungan
 

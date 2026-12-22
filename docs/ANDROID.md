@@ -7,7 +7,7 @@ dari build yang benar-benar dijalankan di mesin pengembangan (19 Des 2026).
 
 | Alat | Versi terpakai | Catatan |
 | --- | --- | --- |
-| Node.js | 24.x | dipakai Vite & CLI Tauri |
+| Node.js | 22.6+ (diuji 24.x) | dipakai Vite, CLI Tauri, dan `--experimental-strip-types` |
 | Rust | 1.99.0 | target `aarch64-linux-android` wajib terpasang |
 | JDK | **17** (Temurin 17.0.21.1) | Gradle 8/AGP 8 menolak Java 8; JRE sistem tidak cukup |
 | Android SDK | platform 35/36, build-tools, platform-tools | `ANDROID_HOME` |
@@ -20,8 +20,9 @@ global; setiap build menyetelnya sendiri.
 
 ## Windows
 
+Jalankan dari akar repositori (folder yang berisi `package.json`):
+
 ```powershell
-cd C:\laragon\www\TrueFinace
 npx tauri build --no-bundle      # menghasilkan exe saja
 npx tauri build --bundles nsis   # menambah installer .exe
 ```
@@ -49,7 +50,7 @@ Butuh komponen Visual Studio `VC.Tools.ARM64` dan target Rust
 ## Android
 
 ```powershell
-cd C:\laragon\www\TrueFinace
+# dari akar repositori
 $env:JAVA_HOME      = (Resolve-Path .toolchain\jdk-17.0.21.1+2).Path
 $env:ANDROID_HOME    = "$env:LOCALAPPDATA\Android\Sdk"
 $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
@@ -63,11 +64,12 @@ npx tauri android build --target aarch64           # APK release bertanda tangan
 Hasil:
 
 - `src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk`
-  — 118,3 MB (debug menyertakan simbol; `.so` 111 MB)
+  — 118,3 MB (debug menyertakan simbol; `.so` 111 MB; ukuran debug bisa berubah-ubah)
 - `src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk`
   — **6,60 MB**, tertanda tangan V2 (RSA 4096), sertifikat `CN=TrueFinace`
   (SHA-256 `a10a612cd2fac14aa09318234070f0f06e14c1e2afa6a294e7cdfd906b936e27`)
-- AAB untuk Play Store ada di `.../outputs/bundle/`
+- AAB untuk Play Store: `src-tauri/gen/android/app/build/outputs/bundle/universalRelease/`
+  — **4,27 MB**
 
 `--target aarch64` cukup untuk semua ponsel Android modern. Menghilangkan flag itu
 akan membangun empat arsitektur sekaligus (lebih lama, APK universal lebih besar).

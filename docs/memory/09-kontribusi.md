@@ -2,21 +2,21 @@
 
 ## Model branch
 
-Sumber: `docs/BRANCHES.md` (catatan: dokumen itu masih menyebut `main` di v0.7.0 dan
-packaging "ditahan"; kenyataannya `main` sudah di 0.9.0 dan build sudah jalan).
+Sumber: [docs/BRANCHES.md](../BRANCHES.md). Repo memakai model trunk-based: `main` adalah
+satu-satunya branch jangka panjang dan tiap rilis diberi tag `v0.x.y` (terbaru `v0.9.0`).
 
 | Branch | Peran |
 | --- | --- |
-| `main` | rilis stabil, tiap rilis diberi tag `v0.x.y` |
-| `develop` | integrasi harian |
-| `feature/m7-sqlite` | rencana migrasi SQLite (masih kosong) |
-| `feature/cloud-relay` | rencana relay lintas jaringan (masih kosong) |
-| `feature/news-indicators` | rencana kartu indikator makro (masih kosong) |
-| `feature/import-rekening` | rencana impor mutasi CSV (masih kosong) |
-| `feature/packaging` | packaging desktop + Android (pekerjaannya langsung di `main`) |
+| `main` | rilis stabil; selalu lulus `typecheck`, `test`, `smoke`, `build` di CI |
+| `feat/<topik>` | fitur baru, berumur pendek, digabung lewat PR |
+| `fix/<topik>` | perbaikan bug |
+| `docs/<topik>` | perubahan dokumentasi saja |
+| `chore/<topik>` | build, CI, dependensi, atau perawatan repo |
 
-Praktik yang terlihat di riwayat: perubahan kecil di-commit langsung ke `main` dengan
-pesan bergaya conventional commit berbahasa Indonesia.
+Branch placeholder lama (`develop`, `feature/*`) sudah dihapus; lingkup rencananya dicatat di
+[ROADMAP.md](../ROADMAP.md) dan [BACKLOG.md](../BACKLOG.md). Praktik yang terlihat di riwayat:
+perubahan kecil di-commit langsung ke `main` dengan pesan bergaya conventional commit
+berbahasa Indonesia.
 
 ## Gaya commit
 
@@ -34,11 +34,12 @@ Scope yang pernah dipakai: `backup`, `ui`, `hub`, `android`, `packaging`, `build
 
 ## Gate sebelum commit
 
-Minimal:
+Minimal (sama dengan yang dijalankan CI di `.github/workflows/ci.yml`):
 
 ```powershell
 npm run typecheck
 npm test
+npm run smoke
 npm run build
 ```
 
@@ -101,15 +102,15 @@ menimpa `padding-top` yang lebih awal.
 | Daftar snapshot kosong di UI | snapshot harian dijalankan di `useEffect` | harus di inisialisasi `useState` (sudah diperbaiki; jaga agar tidak regresi) |
 | Uji cadangan melihat berkas terenkripsi sebagai JSON rusak | dulu memeriksa `ciphertext` | envelope memakai field `data`; `looksEncrypted` dan `openBackup` memeriksa `data` |
 | Dialog "Penyimpanan perangkat penuh…" | kuota `localStorage` habis | eviksi snapshot tertua sudah otomatis; pengguna perlu ekspor lalu hapus data lama |
-| `git` mengubah `gradlew` jadi CRLF | autocrlf Windows | `.gitattributes` sudah memaksa `eol=lf` untuk `gradlew` dan `*.sh` |
+| `git` mengubah `gradlew` jadi CRLF | autocrlf Windows | `.gitattributes` menormalkan semua teks ke LF (`* text=auto eol=lf`), termasuk `gradlew` dan `*.sh`; berkas biner ditandai `binary` |
 | Uji desktop hub tidak menemukan tombol | data pengguna belum ada / terkunci | `desktop-hub-check.mjs` memakai profil WebView2 terpisah + data contoh |
 | Perintah build gagal "access denied" di sesi otomatis | sandbox membatasi tulis proses non-Node di luar folder kerja | jalankan dengan eskalasi (gradle/cargo/git/keytool) |
 
 ## Berkas yang tidak boleh masuk repo
 
 `.gitignore` mengecualikan: `node_modules/`, `dist/`, `src-tauri/target/`,
-`*.jks`, `keystore.properties`, `server/data/`, `notes/`, `.toolchain/`,
-`.chrome*/`, `shots/`, `src-tauri/gen/schemas/`, dan salinan resource hub di
+`.env*`, `*.jks`, `*.keystore`, `keystore.properties`, `server/data/`, `notes/`,
+`.toolchain/`, `.chrome*/`, `shots/`, `src-tauri/gen/schemas/`, dan salinan resource hub di
 `src-tauri/gen/android/app/src/main/assets/{server,src,dist}/`.
 
 Sebelum commit, cek: `git status --porcelain` — tidak boleh ada keystore, data

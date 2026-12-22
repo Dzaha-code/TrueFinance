@@ -1,3 +1,27 @@
-# Skrip shell harus tetap LF agar gradlew tetap bisa dijalankan di Linux/macOS.
-*.sh   text eol=lf
+# Normalisasi baris: teks disimpan dengan LF di repo dan di-checkout LF di semua OS.
+* text=auto eol=lf
+
+# Skrip shell & Gradle wrapper wajib LF agar tetap jalan di Linux/macOS/CI.
+*.sh    text eol=lf
 gradlew text eol=lf
+
+# Skrip Windows wajib CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Berkas biner — jangan pernah dinormalisasi.
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.webp   binary
+*.gif    binary
+*.ico    binary
+*.icns   binary
+*.woff   binary
+*.woff2  binary
+*.ttf    binary
+*.otf    binary
+*.jar    binary
+*.jks    binary
+*.keystore binary

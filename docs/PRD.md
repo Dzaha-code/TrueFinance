@@ -1,6 +1,8 @@
 # PRD — TrueFinace
 
-> Ringkasan produk dari dokumen konsep pemilik (lihat `docs/CONCEPT.md`). Dokumen ini yang dipakai saat mengambil keputusan harian.
+> **Status:** aktif · berlaku untuk rilis 0.9.0 (22 Desember 2026).
+> Ringkasan produk dari dokumen konsep pemilik (lihat [CONCEPT.md](CONCEPT.md)). Dokumen ini yang
+> dipakai saat mengambil keputusan harian.
 
 ## 1. Masalah
 
@@ -24,7 +26,9 @@ Pemula punya pemasukan kecil tapi sering (uang saku, gaji part-time, pemberian o
 
 ## 4. Non-tujuan (sekarang)
 
-- Sinkronisasi cloud, akun pengguna, atau login.
+- Akun cloud, login pusat, atau sinkronisasi lewat server pihak ketiga. Sinkronisasi antarperangkat
+  lewat hub LAN bersifat opsional dan sudah tersedia ([SYNC.md](SYNC.md)); rencana cloud ada di
+  [CLOUD-SYNC.md](CLOUD-SYNC.md).
 - Menyimpan/mengelola kredensial bank, OTP, atau integrasi API bank.
 - Nasihat investasi yang menjanjikan keuntungan.
 - Multi-mata uang, OCR struk, import mutasi bank (v1.x).
@@ -68,3 +72,14 @@ Budget per kategori (+ template 50/30/20), transaksi berulang (auto/konfirmasi),
 | Data hilang | Backup terenkripsi + pengingat, salinan otomatis sebelum restore |
 | Salah hitung | Integer + tes properti + satu sumber kebenaran |
 | Scope membengkak | Roadmap berfase; hanya fase 1 yang wajib |
+
+## 10. Status implementasi (v0.9.0)
+
+| Lingkup | Status |
+|---|---|
+| MVP (v0.1–v0.3): akun, transaksi, transfer, Quick Add, dashboard, riwayat, kunci aplikasi, backup & ekspor | ✅ selesai |
+| v1.0: budget, berulang, target, dana darurat, aset, utang, kekayaan bersih, laporan, insight | ✅ selesai |
+| Tambahan 0.8–0.9: hub LAN, berita RSS, server MCP, backup ber-checksum + snapshot, packaging Windows & Android | ✅ selesai (detail di [CHANGELOG.md](../CHANGELOG.md)) |
+| Belum: SQLite/SQLCipher, auto-update, i18n EN, auto-kategori, impor mutasi bank, OCR, multi-mata uang | ⛔ ada di [ROADMAP.md](ROADMAP.md) |
+
+Rincian status dan bukti verifikasi per milestone: [ROADMAP.md](ROADMAP.md).

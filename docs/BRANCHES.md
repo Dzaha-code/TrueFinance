@@ -1,47 +1,49 @@
-# Model branch
+# Model Branch
 
-Repo memakai model sederhana yang muat untuk satu pengembang:
+Repo memakai model **trunk-based** yang sederhana dan cocok untuk pengembangan dengan bantuan agen:
 
 ```
-main ─────────●─────────────●──────────▶  rilis stabil (setiap commit di-tag v0.x.y)
-               \           /
-develop ────────●──●──●───●────────────▶  integrasi; tujuan semua pull request
-                 \   \
-                  \   ●── feature/news-indicators
-                   ●────── feature/m7-sqlite
+main ────●──────●──────●──────●──────▶  selalu bisa dirilis; tiap rilis diberi tag v0.x.y
+          \            /
+           ●──●──●────●   feat/…, fix/…, docs/…, chore/… (berumur pendek, digabung lewat PR)
 ```
 
-## Branch yang tersedia
+## Branch yang ada
 
-| Branch | Tujuan | Isi sekarang |
-|---|---|---|
-| `main` | Rilis stabil. Hanya menerima merge dari `release/*` atau `hotfix/*`. | v0.7.0, siap direview |
-| `develop` | Integrasi harian. Semua pekerjaan berkumpul di sini sebelum rilis. | sama dengan `main` saat branch dibuat |
-| `feature/m7-sqlite` | Migrasi penyimpanan JSON → SQLite + SQLCipher, impor sekali jalan, backup/restore diuji bersama | kosong — hanya titik mulai |
-| `feature/cloud-relay` | Sinkronisasi lintas jaringan: relay opsional, payload terenkripsi, kunci dari passphrase | kosong |
-| `feature/news-indicators` | Kartu indikator makro (BI rate, inflasi, kurs USD/IDR) di halaman Berita | kosong |
-| `feature/import-rekening` | Impor mutasi rekening bank (CSV) + pencocokan kategori | kosong |
-| `feature/packaging` | Installer desktop + APK Android + auto-update (**ditahan** atas permintaan pemilik) | kosong |
+| Branch | Peran |
+|---|---|
+| `main` | Satu-satunya branch jangka panjang. Selalu lulus `typecheck`, `test`, dan `build` (CI). Rilis ditandai tag `v0.x.y`; tag terbaru `v0.9.0`. |
+| `feat/<topik>` | Fitur baru, dibuat dari `main` dan dihapus setelah digabung. |
+| `fix/<topik>` | Perbaikan bug. |
+| `docs/<topik>` | Perubahan dokumentasi saja. |
+| `chore/<topik>` | Build, CI, dependensi, atau perawatan repo. |
 
-Branch `feature/*` sengaja dibuat pada commit yang sama dengan `develop`: isinya belum ada,
-yang disiapkan adalah **titik mulai** dan lingkup kerjanya. Cara memakainya:
+> **Catatan (22 Des 2026):** branch placeholder lama (`develop`, `feature/m7-sqlite`,
+> `feature/cloud-relay`, `feature/news-indicators`, `feature/import-rekening`,
+> `feature/packaging`) sudah dihapus. Semuanya belum pernah berisi commit di luar `main`; lingkup
+> kerjanya kini dicatat di [ROADMAP.md](ROADMAP.md) dan [BACKLOG.md](BACKLOG.md). Buat branch baru
+> saat pekerjaan benar-benar dimulai.
 
-```bash
-git switch feature/m7-sqlite
-# kerjakan di sini, commit, lalu:
-git push -u origin feature/m7-sqlite
-```
+## Alur kerja
+
+1. Buat branch dari `main` dengan nama yang menjelaskan maksudnya.
+2. Kerjakan satu tujuan per branch.
+3. Jalankan `npm run typecheck && npm test && npm run build`.
+4. Buka pull request ke `main` dengan template PR; tunggu CI hijau.
+5. Gabungkan, hapus branch, dan perbarui `CHANGELOG.md`.
 
 ## Aturan singkat
 
 1. Satu branch = satu tujuan. Jangan campur migrasi database dengan perubahan desain.
-2. `npm run typecheck && npm test` wajib lulus sebelum push (CI juga menjalankannya).
-3. Nomor versi di `package.json` dinaikkan saat merge ke `main`, disertai entri `CHANGELOG.md`.
+2. `npm run typecheck && npm test && npm run build` wajib lulus sebelum push (CI menjalankan hal yang sama).
+3. Nomor versi di `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`,
+   `src-tauri/gen/android/app/tauri.properties`, `server/hub.mjs`, dan `tools/mcp-server.mjs`
+   dinaikkan bersamaan saat rilis, disertai entri `CHANGELOG.md`.
 4. Perubahan yang mengubah perilaku data (skema, migrasi, sinkronisasi) wajib menambah tes.
 5. `CHANGELOG.md` diperbarui jujur: sebutkan yang **belum** diverifikasi.
+6. Riwayat rilis ditandai tag `v0.x.y` di `main` (lihat [MAINTENANCE.md](MAINTENANCE.md)).
 
 ## Lisensi
 
-Belum ada berkas `LICENSE`. Sampai pemilik memilih (MIT, Apache-2.0, atau GPL-3.0), hak cipta
-tetap di pemilik dan repo diperlakukan *all rights reserved*. Menambahkan `LICENSE` adalah
-satu commit terpisah di `main`.
+Lihat [LICENSE](../LICENSE): hak cipta perorangan, **all rights reserved**. Perubahan lisensi
+merupakan keputusan pemilik dan dicatat sebagai commit tersendiri di `main`.

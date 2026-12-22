@@ -91,8 +91,8 @@ menu: muat ulang, **pulihkan snapshot terakhir**, dan unduh/salin detail error.
 ## Menguji sendiri
 
 ```bash
-npm test                                        # 68 tes, termasuk format & snapshot
-node --experimental-strip-types tools/backup-e2e.mjs
+npm test               # 68 tes, termasuk format & snapshot
+npm run test:backup    # butuh server yang menyajikan dist/ + Chrome
 ```
 
 `tools/backup-e2e.mjs` menjalankan browser sungguhan: memastikan snapshot harian dibuat,

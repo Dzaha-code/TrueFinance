@@ -1,6 +1,10 @@
-# Ringkasan konsep (asal: dokumen pemilik)
+# Ringkasan Konsep
 
-Dokumen lengkap dari pemilik (`TrueFinace — Konsep Aplikasi Keuangan Pribadi` dan `AGENTS.md`) disimpan di luar repo ini. Ringkasan yang mengikat pekerjaan:
+> Status: referensi. Ringkasan dari dokumen konsep pemilik (`TrueFinace — Konsep Aplikasi Keuangan
+> Pribadi` dan `AGENTS.md`) yang disimpan di luar repo ini. Untuk kebutuhan produk yang dipakai
+> sehari-hari, lihat [PRD.md](PRD.md).
+
+Ringkasan yang mengikat pekerjaan:
 
 ## Visi
 Membantu pemula mengelola uang dengan kebiasaan yang bertahan bertahun-tahun, bukan aplikasi yang ditinggalkan dalam dua minggu.

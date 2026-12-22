@@ -2,7 +2,7 @@
 
 Dokumen ini dibuat agar **agen AI atau pengembang baru** bisa memahami proyek ini
 tanpa konteks tambahan. Semua isi di sini diturunkan dari kode dan berkas yang ada
-di repositori pada commit `beb5e12` (versi aplikasi **0.9.0**), bukan dari asumsi.
+di repositori pada versi aplikasi **0.9.0** (status per 22 Desember 2026), bukan dari asumsi.
 
 > **Aturan pakai:** kalau dokumen dan kode berbeda, **kode yang benar**. Perbarui
 > dokumen ini setiap kali perilaku berubah. Jangan menulis fitur yang belum ada —
@@ -39,7 +39,7 @@ di repositori pada commit `beb5e12` (versi aplikasi **0.9.0**), bukan dari asums
 ## Peta dokumentasi lain
 
 Dokumen lama tetap berlaku dan lebih dalam pada topiknya. Jangan menduplikasi isinya;
-rujuk saja.
+rujuk saja. Indeks lengkap: [docs/README.md](../README.md).
 
 - [ARCHITECTURE.md](../ARCHITECTURE.md) — arsitektur dan keputusan lapisan
 - [DECISIONS.md](../DECISIONS.md) — 18 ADR ringan (ADR-001…ADR-018)

@@ -17,10 +17,14 @@ npm run hub            # default port 5277
 PORT=6000 npm run hub  # kalau 5277 sudah dipakai
 ```
 
+Di aplikasi desktop, hub bisa dinyalakan tanpa terminal: **Pengaturan → Sinkronisasi →
+Nyalakan hub** (perintah Rust `hub_start`). Aplikasi menjalankan hub, menunggu `/health`, lalu
+menampilkan alamat LAN + kode pasangkan. Untuk APK Android, hub tetap berjalan di komputer.
+
 Terminal akan menampilkan:
 
 ```
-TrueFinace Hub 0.6.0
+TrueFinace Hub 0.9.0
 Data    : …/server/data/db.json
 Lokal   : http://localhost:5277
 Jaringan: http://192.168.1.10:5277   ← buka di HP
@@ -102,6 +106,8 @@ sebaiknya tidak berpindah tanpa kamu minta.
 ## Perintah uji
 
 ```bash
-node --experimental-strip-types tools/sync-test.mjs   # uji hub: pasang, gabung, pengamanan token
-node --experimental-strip-types tools/pair-e2e.mjs    # uji lewat antarmuka: isi form → tersambung
+npm run test:sync     # uji hub: pasang, gabung, pengamanan token
+npm run test:pair     # uji lewat antarmuka: isi form → tersambung
 ```
+
+Rencana sinkronisasi lintas jaringan (belum diimplementasikan): [CLOUD-SYNC.md](CLOUD-SYNC.md).

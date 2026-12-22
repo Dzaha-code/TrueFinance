@@ -1,0 +1,57 @@
+name: Usulan fitur
+description: Usulkan fitur atau perbaikan pengalaman pengguna.
+title: "feat: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        TrueFinace adalah aplikasi keuangan pribadi *local-first*. Usulan yang menjaga data tetap
+        di perangkat pengguna dan mencatat lebih cepat akan diprioritaskan.
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Masalah yang ingin diselesaikan
+      description: Ceritakan kebutuhan pengguna, bukan langsung solusinya.
+      placeholder: "Saat mencatat ..., saya harus ..."
+    validations:
+      required: true
+  - type: textarea
+    id: usulan
+    attributes:
+      label: Usulan solusi
+      description: Bagaimana fitur ini sebaiknya bekerja?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatif
+    attributes:
+      label: Alternatif yang sudah dipertimbangkan
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Pencatatan & Quick Add
+        - Rencana (budget, berulang, target, utang)
+        - Aset & laporan
+        - Cadangan & pemulihan
+        - Sinkronisasi hub
+        - Berita
+        - Desain & aksesibilitas
+        - Dokumentasi / alat pengembangan
+        - Lainnya
+    validations:
+      required: true
+  - type: checkboxes
+    id: konfirmasi
+    attributes:
+      label: Konfirmasi
+      options:
+        - label: Saya sudah membaca `docs/PRD.md` dan `docs/BACKLOG.md`.
+          required: true
+        - label: Usulan ini tidak membutuhkan kredensial bank atau pengiriman data pribadi ke server pihak ketiga.
+          required: true

@@ -1,8 +1,10 @@
-# Rencana: akun + sinkronisasi ala FlexStudy (Supabase)
+# Rencana: Sinkronisasi Lintas Jaringan via Akun (Supabase)
 
-Status: **belum diimplementasikan.** Dokumen ini mencatat keputusan dan SQL yang siap dipakai,
-supaya arahnya jelas. Kode akan ditulis setelah project Supabase dan kuncinya tersedia,
-supaya bisa diuji sungguhan, bukan hanya diketik.
+> **Status: Rencana — belum diimplementasikan.** Tidak ada kode cloud-sync di repositori ini.
+> Sinkronisasi yang tersedia saat ini hanya hub LAN ([SYNC.md](SYNC.md)).
+
+Dokumen ini mencatat keputusan dan SQL yang siap dipakai supaya arahnya jelas. Kode akan ditulis
+setelah project Supabase dan kuncinya tersedia, supaya bisa diuji sungguhan, bukan hanya diketik.
 
 ## Kenapa bukan hub saja
 

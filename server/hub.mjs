@@ -21,7 +21,8 @@ import { mergeDb, sameContent } from '../src/domain/merge.ts';
 import { emptyDb } from '../src/data/db.ts';
 
 const PORT = Number(process.env.PORT || 5277);
-const VERSION = '0.6.0';
+// Samakan dengan versi di package.json saat rilis (lihat docs/MAINTENANCE.md).
+const VERSION = '0.9.0';
 const DIST = resolve(process.cwd(), 'dist');
 const PAIR_TTL_MS = 10 * 60 * 1000;
 const MAX_BODY = 32 * 1024 * 1024;

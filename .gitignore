@@ -1,42 +1,56 @@
+# ── Dependensi & hasil build ────────────────────────────────────────────────
 node_modules/
 dist/
+src-tauri/target/
+*.log
+*.tmp
+*.tsbuildinfo
+
+# ── Cache & alat lokal ──────────────────────────────────────────────────────
+.toolchain/
+.chrome*/
 node-compile-cache/
 .npm-cache/
-*.log
-.DS_Store
+
+# ── Lingkungan & rahasia ────────────────────────────────────────────────────
+# Jangan pernah commit kunci signing, sandi keystore, atau berkas .env.
 .env
 .env.*
-
-# shell Tauri
-src-tauri/target/
-
-# kunci signing & sandi keystore — jangan pernah masuk repo
+!.env.example
 truefinace.keystore
 *.jks
+*.keystore
 keystore.properties
 src-tauri/gen/android/keystore.properties
 
-# profil Chrome & hasil tangkapan (dibuat ulang oleh tools/)
-.chrome*/
-shots/
-*.tmp
-
-# data hub & perangkat (transaksi pengguna) — jangan pernah masuk repo
+# ── Data pengguna (hub & MCP) ───────────────────────────────────────────────
+# Berisi transaksi asli pengguna — tidak boleh masuk repo.
 server/data/
 
-# sisa alat tulis
+# ── Catatan kerja & tangkapan layar lokal ───────────────────────────────────
+notes/
+shots/
 .write-test
 
-# toolchain build lokal (JDK untuk Android) — besar, tidak masuk repo
-.toolchain/
-
-# skema yang dibuat ulang oleh Tauri saat build
+# ── Berkas yang dibuat ulang oleh Tauri / Gradle saat build ────────────────
 src-tauri/gen/schemas/
+src-tauri/gen/android/.gradle/
+src-tauri/gen/android/.tauri/
+src-tauri/gen/android/build/
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/buildSrc/.gradle/
+src-tauri/gen/android/buildSrc/build/
+src-tauri/gen/android/app/proguard-tauri.pro
+src-tauri/gen/android/app/tauri.build.gradle.kts
+src-tauri/gen/android/app/tauri.properties
+src-tauri/gen/android/tauri.settings.gradle
+src-tauri/gen/android/app/src/main/assets/
+src-tauri/gen/android/app/src/main/java/id/truefinace/app/generated/
+src-tauri/gen/android/app/src/main/jniLibs/
 
-# resource desktop yang ikut tersalin ke proyek Android (tidak dipakai di HP)
-src-tauri/gen/android/app/src/main/assets/server/
-src-tauri/gen/android/app/src/main/assets/src/
-src-tauri/gen/android/app/src/main/assets/dist/
-
-# catatan kerja & handoff (lokal, tidak pernah masuk repo)
-notes/
+# ── Sistem operasi & editor ─────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

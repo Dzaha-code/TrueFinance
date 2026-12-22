@@ -2,7 +2,8 @@
 
 Dokumen ini menjelaskan bagaimana bagian-bagian aplikasi bekerja sama, apa yang dianggap
 "benar" di dalam sistem, dan di mana batas antar lapisan. Keputusan yang punya alternatif
-tertulis sebagai ADR di [DECISIONS.md](DECISIONS.md).
+tertulis sebagai ADR di [DECISIONS.md](DECISIONS.md). Konteks lengkap untuk agen/pengembang baru
+ada di [memory/02-arsitektur.md](memory/02-arsitektur.md).
 
 ## 1. Bentuk sistem
 
@@ -107,11 +108,14 @@ aplikasi. Penulisan memakai kunci berkas yang sama dengan hub (ADR-017).
 
 ## 8. Shell Tauri
 
-`src-tauri/` berisi jendela 1180×800, CSP ketat, capabilities `core:default` saja, dan satu perintah
-`app_info`. Frontend dipanggil lewat protokol kustom; tidak ada skrip eksternal.
+`src-tauri/` berisi jendela 1180×800, CSP ketat, capabilities `core:default` saja, dan perintah
+`app_info`, `hub_status`, `hub_start`. Frontend dipanggil lewat protokol kustom; tidak ada skrip
+eksternal.
 
-Catatan packaging: CSP saat ini `connect-src 'self' ipc: http://ipc.localhost`. Agar hub bisa
-dipanggil dari aplikasi terpaket, alamat hub harus ditambahkan ke `connect-src`.
+Catatan packaging: `src-tauri/tauri.conf.json` memakai CSP
+`connect-src 'self' ipc: http://ipc.localhost http: https:` agar aplikasi terpaket bisa memanggil
+hub LAN (`http://<ip>:5277`) dan mengambil RSS berita. Bila ingin lebih ketat, batasi daftar itu ke
+alamat hub tertentu.
 
 ## 9. Di mana menambah sesuatu
 

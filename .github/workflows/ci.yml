@@ -2,14 +2,23 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
-    name: Tipe, tes, build
+    name: Typecheck, tes, build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -27,10 +36,17 @@ jobs:
       - name: Tes domain
         run: npm test
 
+      - name: Asap data contoh
+        run: npm run smoke
+
       - name: Build produksi
         run: npm run build
 
-      - name: Ukuran hasil build
+      - name: Ringkasan ukuran build
         run: |
-          echo "### Hasil build" >> "$GITHUB_STEP_SUMMARY"
-          du -h dist/assets/* | sort -h >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### Hasil build"
+            echo '```'
+            du -h dist/assets/* | sort -h
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
